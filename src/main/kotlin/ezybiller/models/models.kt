@@ -49,8 +49,8 @@ open class Tenant : Base() {
 
 @MappedSuperclass
 open class TenantBase : Base() {
-    @ManyToOne
-    var tenant: Tenant = Tenant()
+    @TenantId
+    var tenantId: Long = 0L
 }
 
 @Entity
