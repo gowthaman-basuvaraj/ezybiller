@@ -32,6 +32,11 @@ open class Base : Model() {
 
     @WhoModified
     var modifiedBy: Long = 0
+
+    override fun save() {
+        if (this.id == 0L) super.save()
+        else super.update()
+    }
 }
 
 @Entity
@@ -123,7 +128,6 @@ open class Invoice : TenantBase() {
 }
 
 data class LineItem(val productId: Long, val qty: Double, val price: Double)
-
 
 
 object GenMigration {
