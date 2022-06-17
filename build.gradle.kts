@@ -5,11 +5,15 @@ val logback_version: String by project
 plugins {
     application
     kotlin("jvm") version "1.7.0"
+    kotlin("kapt") version "1.7.0"
     id("org.jetbrains.kotlin.plugin.serialization") version "1.7.0"
+    id("io.ebean") version "13.6.3"
+    id("com.github.johnrengelman.shadow") version "7.1.2"
 }
 
 group = "ezybiller"
 version = "0.0.1"
+
 application {
     mainClass.set("io.ktor.server.netty.EngineMain")
 
@@ -33,6 +37,17 @@ dependencies {
     implementation("io.ktor:ktor-server-websockets-jvm:$ktor_version")
     implementation("io.ktor:ktor-server-netty-jvm:$ktor_version")
     implementation("ch.qos.logback:logback-classic:$logback_version")
+    implementation ("io.ebean:ebean:13.6.3")
+    implementation("io.ebean:ebean-migration:13.6.0")
+    implementation("io.ebean:ebean-ddl-generator:13.6.4")
+
+    implementation("jakarta.xml.bind:jakarta.xml.bind-api:2.3.3")
+    implementation("org.glassfish.jaxb:jaxb-runtime:2.3.3")
+
+
+    // query bean generation
+    kapt("io.ebean:kotlin-querybean-generator:13.6.3")
+
     testImplementation("io.ktor:ktor-server-tests-jvm:$ktor_version")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version")
 }

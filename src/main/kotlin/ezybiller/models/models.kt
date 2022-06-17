@@ -1,0 +1,138 @@
+package ezybiller.models
+
+import io.ebean.Model
+import io.ebean.annotation.*
+import io.ebean.dbmigration.DbMigration
+import java.time.LocalDateTime
+import javax.persistence.*
+import javax.persistence.Index
+
+
+@MappedSuperclass
+open class Base : Model() {
+
+    @Id
+    @GeneratedValue
+    var id: Long = 0L
+
+    @SoftDelete
+    var deleted: Boolean = false
+
+    @Version
+    var version: Int = 0
+
+    @WhenCreated
+    var createdAt: LocalDateTime = LocalDateTime.now()
+
+    @WhenModified
+    var modifiedAt: LocalDateTime = LocalDateTime.now()
+
+    @WhoCreated
+    var createdBy: Long = 0
+
+    @WhoModified
+    var modifiedBy: Long = 0
+}
+
+@Entity
+open class Tenant : Base() {
+    var name: String = ""
+    var mobile: String = ""
+    var email: String = ""
+    var address: String = ""
+}
+
+@MappedSuperclass
+open class TenantBase : Base() {
+    @ManyToOne
+    var tenant: Tenant = Tenant()
+}
+
+@Entity
+open class Store : TenantBase() {
+    var name: String = ""
+}
+
+@Entity
+@Table(name = "users", indexes = [Index(name = "uniq_mob", columnList = "mobile", unique = true)])
+open class User : TenantBase() {
+    var name: String = ""
+    var mobile: String = ""
+    var admin: Boolean = false
+
+    @DbArray
+    var stores: List<Long> = emptyList()
+}
+
+@Entity
+open class Customer : TenantBase() {
+    var name: String = ""
+    var mobile: String = ""
+    var address: String = ""
+}
+
+@Entity
+open class Category : TenantBase() {
+    var name: String = ""
+
+    @Column(columnDefinition = "text")
+    var image: String = ""
+}
+
+data class ProductVariant(
+    val name: String,
+    val price: Double,
+)
+
+@Entity
+open class Product : TenantBase() {
+    var name: String = ""
+    var uom: String = ""
+
+    var purchase: Double = 0.0
+    var taxPct: Double = 0.0
+
+    @Column(columnDefinition = "text")
+    var image: String = ""
+
+    @ManyToOne
+    var category: Category = Category()
+
+    @DbJsonB
+    var variants: List<ProductVariant> = emptyList()
+}
+
+@Entity
+open class Invoice : TenantBase() {
+
+    var customer: Customer = Customer()
+    var store: Store = Store()
+
+    var invoiceNo: Int = 0
+    var invoiceDate: LocalDateTime = LocalDateTime.now()
+
+    var gst: Boolean = false
+    var taxPct: Double = 0.0
+    var invoiceAmt: Double = 0.0
+    var taxableAmt: Double = 0.0
+    var taxAmt: Double = 0.0
+    var discount: Double = 0.0
+
+    @DbJsonB
+    var lineItems: List<LineItem> = arrayListOf()
+}
+
+data class LineItem(val productId: Long, val qty: Double, val price: Double)
+
+
+
+object GenMigration {
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val dbMigration: DbMigration = DbMigration.create()
+        dbMigration.setPlatform(Platform.POSTGRES)
+
+        dbMigration.generateMigration()
+
+    }
+}
