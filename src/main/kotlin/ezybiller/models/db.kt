@@ -1,9 +1,13 @@
 package ezybiller.models
 
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.ebean.DatabaseFactory
 import io.ebean.config.DatabaseConfig
 
 object DB {
+
+    val om = jacksonObjectMapper()
+
     val db = DatabaseFactory.create(
         DatabaseConfig().apply {
             loadFromProperties()
