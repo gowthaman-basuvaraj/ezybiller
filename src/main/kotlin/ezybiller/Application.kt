@@ -53,6 +53,8 @@ object Application {
                     if (!routeRoles.contains(appRole)) throw UnauthorizedResponse("not allowed")
 
                     val u = DB.findUser(mobile) ?: throw UnauthorizedResponse("user missing")
+
+                    handler.handle(ctx)
                 }
             }
 
