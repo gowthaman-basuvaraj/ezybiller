@@ -5,16 +5,29 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.int
 import ezybiller.models.DB
+import ezybiller.models.User
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.core.compression.CompressionStrategy
+import io.javalin.http.BadRequestResponse
+import io.javalin.http.UnauthorizedResponse
+import io.javalin.http.util.ContextUtil.isLocalhost
 import io.javalin.plugin.json.JavalinJackson
+import io.javalin.plugin.rendering.vue.JavalinVue
+import io.javalin.plugin.rendering.vue.VueComponent
+import org.apache.http.client.methods.HttpGet
+import org.apache.http.impl.client.HttpClients
+import org.slf4j.LoggerFactory
+import java.net.URLEncoder
+import java.util.*
 
 object Application {
 
     class App : CliktCommand() {
         private val port: Int by option(help = "port to run").int().required()
 
+
+        private val logger = LoggerFactory.getLogger("App")
         override fun run() {
 
             val app = Javalin.create {
@@ -22,17 +35,108 @@ object Application {
                 it.compressionStrategy(CompressionStrategy.NONE)
                 it.jsonMapper(JavalinJackson(DB.om))
                 it.enableCorsForAllOrigins()
+                it.accessManager { handler, ctx, routeRoles ->
+
+                    val header = "Authorization"
+                    val authToken = ctx.cookie(header)
+                        ?: ctx.queryParam(header)
+                        ?: ctx.header(header)
+                        ?: throw UnauthorizedResponse("auth missing")
+
+
+                    val claims = authToken.parseJwt()
+                    val mobile = (claims["mobile"] as String?) ?: throw UnauthorizedResponse("mobile missing")
+                    val role = (claims["role"] as String?) ?: throw UnauthorizedResponse("role missing")
+
+                    val appRole = AppRole.valueOf(role)
+
+                    if (!routeRoles.contains(appRole)) throw UnauthorizedResponse("not allowed")
+
+                    val u = DB.findUser(mobile) ?: throw UnauthorizedResponse("user missing")
+                }
+            }
+
+            JavalinVue.stateFunction = {
+                //default state function
+                mapOf("state" to "global")
             }
 
             app.routes {
                 get("/") {}
+
+                get("/login", VueComponent("login"))
                 path("/admin") {
-                    get("/login") {}
-                    get("/tenants") {}
-                    get("/users") {}
-                    get("/products") {}
-                    get("/categories") {}
-                    get("/invoices") {}
+                    get("") { it.redirect("/admin/tenants") }
+                    get("/tenants", VueComponent("tenants"), AppRole.SUPER_ADMIN)
+                    get("/users", VueComponent("users"), AppRole.SUPER_ADMIN)
+                }
+                path("/app") {
+                    get("", VueComponent("dashboard"), AppRole.AUTH)
+                    get("/catalog", VueComponent("catalog"), AppRole.AUTH)
+                    get("/customer", VueComponent("customer"), AppRole.AUTH)
+                    get("/billing", VueComponent("billing"), AppRole.AUTH)
+                    get("/setting", VueComponent("setting"), AppRole.ADMIN)
+                }
+
+
+                path("/auth") {
+                    post("/get") {
+                        val b = it.bodyAsClass<Login>()
+                        val otp = RandomString.generate(4)
+
+                        jedis.sadd(b.otpKey(), otp)
+                        //send otp
+
+                        logger.warn("Host[${it.host()}] OTP for Login ${b.m} = $otp")
+                        if (!it.isLocalhost()) {
+                            HttpClients.createDefault()
+                                .use { http ->
+                                    http.execute(
+                                        HttpGet(
+                                            "https://2factor.in/API/V1/eadb740b-f1c1-11ea-9fa5-0200cd936042/SMS/${b.m}/$otp/EZYBILLER"
+                                        )
+                                    )
+                                }
+                        }
+
+                    }
+                    post("/validate") {
+                        val b = it.bodyAsClass<Login>()
+                        if (jedis.smembers(b.otpKey()).contains(b.otp)) {
+                            jedis.del(b.otpKey())
+                            val u = if (b.isSuperAdmin()) User() else DB.findUser(b.m)
+                                ?: throw UnauthorizedResponse("user missing")
+                            val jwt = b.makeJwt(u)
+
+                            it.json(mapOf("authToken" to jwt))
+                                .cookie("authToken", jwt)
+
+                        } else {
+                            throw BadRequestResponse("otp mismatch")
+                        }
+                        //validate otp
+                    }
+                }
+
+                //admin-apis
+                before("/admin-api/*") {
+                    //check admin auth
+                }
+                path("/admin-api") {
+                    path("/tenants") {
+                        get("") {}
+                        post("") {}
+                    }
+                    path("/users") {
+                        get("") {}
+                        post("") {}
+                    }
+                }
+
+
+                //user-apis
+                before("/api/*") {
+                    //check auth?
                 }
                 path("/api") {
                     get("/me") {}
@@ -46,6 +150,18 @@ object Application {
                         post("") {}
                     }
                     path("/invoices") {
+                        get("") {}
+                        post("") {}
+                    }
+                    path("/users") {
+                        get("") {}
+                        post("") {}
+                    }
+                    path("/stores") {
+                        get("") {}
+                        post("") {}
+                    }
+                    path("/customers") {
                         get("") {}
                         post("") {}
                     }

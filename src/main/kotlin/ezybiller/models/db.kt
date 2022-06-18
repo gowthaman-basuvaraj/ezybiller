@@ -1,15 +1,15 @@
 package ezybiller.models
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import ezybiller.models.query.QUser
 import io.ebean.DatabaseFactory
-import io.ebean.config.CurrentUserProvider
 import io.ebean.config.DatabaseConfig
 import io.ebean.config.TenantMode
 
 data class Whom(
     val mobile: String,
     val id: Long,
-    val tenantId: Long,
+    val tenantId: Long?,
     val admin: Boolean
 )
 
@@ -17,9 +17,14 @@ object DB {
 
     private val whom = object : ThreadLocal<Whom>() {
         override fun initialValue(): Whom {
-            return Whom("", 0L, 0L, false)
+            return Whom("", 0L, null, false)
         }
     }
+
+    fun setWhom(w: Whom) {
+        whom.set(w)
+    }
+
     val om = jacksonObjectMapper()
 
     private val db = DatabaseFactory.create(
@@ -37,5 +42,6 @@ object DB {
     )
 
     fun getTenants() = db.find(Tenant::class.java).findList()
-    fun saveTenant(t: Tenant) = t.save()
+
+    fun findUser(m: String) = QUser().mobile.eq(m).findOne()
 }

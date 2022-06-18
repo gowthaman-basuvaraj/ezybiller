@@ -35,6 +35,11 @@ dependencies {
     implementation("jakarta.xml.bind:jakarta.xml.bind-api:2.3.3")
     implementation("org.glassfish.jaxb:jaxb-runtime:2.3.3")
     implementation("io.javalin:javalin:4.6.3")
+    implementation("io.jsonwebtoken:jjwt-api:0.11.5")
+    implementation("io.jsonwebtoken:jjwt-impl:0.11.5")
+    implementation("redis.clients:jedis:4.2.3")
+    implementation("org.apache.httpcomponents:httpclient:4.5.13")
+
 
 
     // query bean generation
