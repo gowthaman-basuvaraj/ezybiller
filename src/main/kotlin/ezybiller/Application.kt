@@ -1,16 +1,19 @@
 package ezybiller
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.int
 import ezybiller.models.DB
+import ezybiller.models.Tenant
 import ezybiller.models.User
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.core.compression.CompressionStrategy
 import io.javalin.http.BadRequestResponse
 import io.javalin.http.UnauthorizedResponse
+import io.javalin.http.staticfiles.Location
 import io.javalin.http.util.ContextUtil.isLocalhost
 import io.javalin.plugin.json.JavalinJackson
 import io.javalin.plugin.rendering.vue.JavalinVue
@@ -18,13 +21,13 @@ import io.javalin.plugin.rendering.vue.VueComponent
 import org.apache.http.client.methods.HttpGet
 import org.apache.http.impl.client.HttpClients
 import org.slf4j.LoggerFactory
-import java.net.URLEncoder
-import java.util.*
+import java.io.File
 
 object Application {
 
     class App : CliktCommand() {
         private val port: Int by option(help = "port to run").int().required()
+        private val dev: Boolean by option(help = "is dev?").flag()
 
 
         private val logger = LoggerFactory.getLogger("App")
@@ -35,25 +38,36 @@ object Application {
                 it.compressionStrategy(CompressionStrategy.NONE)
                 it.jsonMapper(JavalinJackson(DB.om))
                 it.enableCorsForAllOrigins()
+                val staticFldr = System.getProperty("user.dir") + "/src/main/resources/static"
+                logger.warn("Dev?[$dev] Folder[$staticFldr] Exists?[${File(staticFldr).exists()}]")
+
+                if (dev) {
+                    it.addStaticFiles(staticFldr, Location.EXTERNAL)
+                } else {
+                    it.addStaticFiles("/static", Location.CLASSPATH)
+
+                }
                 it.accessManager { handler, ctx, routeRoles ->
 
-                    val header = "Authorization"
-                    val authToken = ctx.cookie(header)
-                        ?: ctx.queryParam(header)
-                        ?: ctx.header(header)
-                        ?: throw UnauthorizedResponse("auth missing")
+                    if (routeRoles.isNotEmpty()) {
+                        val header = "Authorization"
+                        val authToken = ctx.cookie(header)
+                            ?: ctx.queryParam(header)
+                            ?: ctx.header(header)
+                            ?: throw UnauthorizedResponse("auth missing for ${ctx.path()}")
 
 
-                    val claims = authToken.parseJwt()
-                    val mobile = (claims["mobile"] as String?) ?: throw UnauthorizedResponse("mobile missing")
-                    val role = (claims["role"] as String?) ?: throw UnauthorizedResponse("role missing")
+                        val claims = authToken.parseJwt()
+                        val mobile = (claims["mobile"] as String?) ?: throw UnauthorizedResponse("mobile missing")
+                        val role = (claims["role"] as String?) ?: throw UnauthorizedResponse("role missing")
 
-                    val appRole = AppRole.valueOf(role)
+                        val appRole = AppRole.valueOf(role)
 
-                    if (!routeRoles.contains(appRole)) throw UnauthorizedResponse("not allowed")
+                        if (!routeRoles.contains(appRole)) throw UnauthorizedResponse("not allowed")
 
-                    val u = DB.findUser(mobile) ?: throw UnauthorizedResponse("user missing")
+                        val u = DB.findUser(mobile) ?: throw UnauthorizedResponse("user missing")
 
+                    }
                     handler.handle(ctx)
                 }
             }
@@ -126,12 +140,20 @@ object Application {
                 }
                 path("/admin-api") {
                     path("/tenants") {
-                        get("") {}
-                        post("") {}
+                        get("") {
+                            it.json(DB.getTenants())
+                        }
+                        post("") {
+                            it.bodyAsClass<Tenant>().save()
+                        }
                     }
                     path("/users") {
-                        get("") {}
-                        post("") {}
+                        get("") {
+                            it.json(DB.getAllUsers())
+                        }
+                        post("") {
+                            it.bodyAsClass<User>().save()
+                        }
                     }
                 }
 

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<migration xmlns="http://ebean-orm.github.io/xml/ns/dbmigration">
+    <changeSet type="apply">
+        <createTable name="category" pkName="pk_category">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tenant_id" type="bigint" notnull="true" references="tenant.id" foreignKeyName="fk_category_tenant_id" foreignKeyIndex="ix_category_tenant_id"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="image" type="text" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+            <column name="version" type="integer" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="bigint" notnull="true"/>
+            <column name="modified_by" type="bigint" notnull="true"/>
+        </createTable>
+        <createTable name="customer" pkName="pk_customer">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tenant_id" type="bigint" notnull="true" references="tenant.id" foreignKeyName="fk_customer_tenant_id" foreignKeyIndex="ix_customer_tenant_id"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="mobile" type="varchar" notnull="true"/>
+            <column name="address" type="varchar" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+            <column name="version" type="integer" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="bigint" notnull="true"/>
+            <column name="modified_by" type="bigint" notnull="true"/>
+        </createTable>
+        <createTable name="invoice" pkName="pk_invoice">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tenant_id" type="bigint" notnull="true" references="tenant.id" foreignKeyName="fk_invoice_tenant_id" foreignKeyIndex="ix_invoice_tenant_id"/>
+            <column name="invoice_no" type="integer" notnull="true"/>
+            <column name="invoice_date" type="localdatetime" notnull="true"/>
+            <column name="gst" type="boolean" defaultValue="false" notnull="true"/>
+            <column name="tax_pct" type="double" notnull="true"/>
+            <column name="invoice_amt" type="double" notnull="true"/>
+            <column name="taxable_amt" type="double" notnull="true"/>
+            <column name="tax_amt" type="double" notnull="true"/>
+            <column name="discount" type="double" notnull="true"/>
+            <column name="line_items" type="jsonb" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+            <column name="version" type="integer" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="bigint" notnull="true"/>
+            <column name="modified_by" type="bigint" notnull="true"/>
+        </createTable>
+        <createTable name="product" pkName="pk_product">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tenant_id" type="bigint" notnull="true" references="tenant.id" foreignKeyName="fk_product_tenant_id" foreignKeyIndex="ix_product_tenant_id"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="uom" type="varchar" notnull="true"/>
+            <column name="purchase" type="double" notnull="true"/>
+            <column name="tax_pct" type="double" notnull="true"/>
+            <column name="image" type="text" notnull="true"/>
+            <column name="category_id" type="bigint" notnull="true" references="category.id" foreignKeyName="fk_product_category_id" foreignKeyIndex="ix_product_category_id"/>
+            <column name="variants" type="jsonb" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+            <column name="version" type="integer" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="bigint" notnull="true"/>
+            <column name="modified_by" type="bigint" notnull="true"/>
+        </createTable>
+        <createTable name="store" pkName="pk_store">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tenant_id" type="bigint" notnull="true" references="tenant.id" foreignKeyName="fk_store_tenant_id" foreignKeyIndex="ix_store_tenant_id"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+            <column name="version" type="integer" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="bigint" notnull="true"/>
+            <column name="modified_by" type="bigint" notnull="true"/>
+        </createTable>
+        <createTable name="tenant" pkName="pk_tenant">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="mobile" type="varchar" notnull="true"/>
+            <column name="email" type="varchar" notnull="true"/>
+            <column name="address" type="varchar" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+            <column name="version" type="integer" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="bigint" notnull="true"/>
+            <column name="modified_by" type="bigint" notnull="true"/>
+        </createTable>
+        <createTable name="users" pkName="pk_users">
+            <column name="id" type="bigint" primaryKey="true"/>
+            <column name="tenant_id" type="bigint" notnull="true" references="tenant.id" foreignKeyName="fk_users_tenant_id" foreignKeyIndex="ix_users_tenant_id"/>
+            <column name="name" type="varchar" notnull="true"/>
+            <column name="mobile" type="varchar" notnull="true"/>
+            <column name="admin" type="boolean" defaultValue="false" notnull="true"/>
+            <column name="stores" type="bigint[]" notnull="true"/>
+            <column name="deleted" type="boolean" defaultValue="false" notnull="true"/>
+            <column name="version" type="integer" notnull="true"/>
+            <column name="created_at" type="localdatetime" notnull="true"/>
+            <column name="modified_at" type="localdatetime" notnull="true"/>
+            <column name="created_by" type="bigint" notnull="true"/>
+            <column name="modified_by" type="bigint" notnull="true"/>
+        </createTable>
+    </changeSet>
+</migration>
