@@ -51,7 +51,7 @@ object Application {
 
                     if (routeRoles.isNotEmpty()) {
                         val header = "Authorization"
-                        val authToken = ctx.cookie(header)
+                        val authToken = ctx.cookie("authToken")
                             ?: ctx.queryParam(header)
                             ?: ctx.header(header)
                             ?: throw UnauthorizedResponse("auth missing for ${ctx.path()}")
@@ -65,7 +65,10 @@ object Application {
 
                         if (!routeRoles.contains(appRole)) throw UnauthorizedResponse("not allowed")
 
-                        val u = DB.findUser(mobile) ?: throw UnauthorizedResponse("user missing")
+                        if (appRole != AppRole.SUPER_ADMIN) {
+                            val u = DB.findUser(mobile) ?: throw UnauthorizedResponse("user missing")
+                        }
+
 
                     }
                     handler.handle(ctx)
