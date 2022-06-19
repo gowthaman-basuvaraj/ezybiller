@@ -1,5 +1,5 @@
 <template id="tenants">
-  <app-root>
+  <admin-root>
     <div class="d-flex justify-content-between my-3">
       <h2>Tenants</h2>
       <button class="btn btn-primary">
@@ -25,7 +25,7 @@
       </tr>
       </tbody>
     </table>
-  </app-root>
+  </admin-root>
 </template>
 <script>
 Vue.component("tenants", {
