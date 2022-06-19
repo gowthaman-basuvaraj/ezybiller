@@ -16,7 +16,7 @@
           <label for="floatingPassword">OTP</label>
         </div>
         <div v-if="error" class="alert alert-danger" role="alert" style="text-transform: uppercase">
-          {{error}}
+          {{ error }}
         </div>
 
         <button class="w-100 btn btn-lg btn-primary" type="button" @click.prevent="doLogin()" :disabled="invalidMobile">
@@ -43,7 +43,7 @@ Vue.component("login", {
   },
   methods: {
     async doLogin() {
-      let next = 'OTP', url = ''
+      let next = '', url = ''
       if (this.state === 'INIT') {
         next = 'OTP'
         url = '/auth/get'
@@ -57,17 +57,19 @@ Vue.component("login", {
             .json()
 
 
-        console.log('get otp', resBody)
+        console.log('get otp', resBody, 'next=', next)
 
         if (next === 'OTP') {
           this.state = 'OTP'
         } else {
-          let j = JSON.parse(resBody)
-          localStorage.setItem('AUTH_TOKEN', j.authToken)
-          let at = jwt_decode(j.authToken)
+          localStorage.setItem('AUTH_TOKEN', resBody.authToken)
+          let at = jwt_decode(resBody.authToken)
           console.log('at', at)
+          if (at.role === 'SUPER_ADMIN') {
+            window.location.href = '/admin'
+          }
         }
-      }catch (e) {
+      } catch (e) {
         console.error('error in doLogin', e)
         this.error = JSON.parse(e.text).title
       }
