@@ -115,6 +115,8 @@ object Application {
                                 }
                         }
 
+                        it.json(mapOf("status" to true))
+
                     }
                     post("/validate") {
                         val b = it.bodyAsClass<Login>()

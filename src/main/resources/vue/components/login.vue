@@ -6,20 +6,23 @@
         <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
 
         <div class="form-floating">
-          <input type="email" class="form-control" id="floatingInput" placeholder="name@example.com">
-          <label for="floatingInput">Email address</label>
+          <input type="tel" class="form-control" id="floatingInput" placeholder="9888888888" v-model="login.m">
+          <label for="floatingInput">Phone</label>
         </div>
         <div class="form-floating">
-          <input type="password" class="form-control" id="floatingPassword" placeholder="Password">
-          <label for="floatingPassword">Password</label>
+          <input type="number" class="form-control" id="floatingPassword"
+                 v-model="login.otp"
+                 placeholder="OTP" :disabled="state === 'INIT'">
+          <label for="floatingPassword">OTP</label>
+        </div>
+        <div v-if="error" class="alert alert-danger" role="alert" style="text-transform: uppercase">
+          {{error}}
         </div>
 
-        <div class="checkbox mb-3">
-          <label>
-            <input type="checkbox" value="remember-me"> Remember me
-          </label>
-        </div>
-        <button class="w-100 btn btn-lg btn-primary" type="submit">Sign in</button>
+        <button class="w-100 btn btn-lg btn-primary" type="button" @click.prevent="doLogin()" :disabled="invalidMobile">
+          <span v-if="state === 'INIT'">Get OTP</span>
+          <span v-else>Login</span>
+        </button>
         <p class="mt-5 mb-3 text-muted">&copy; 2017 &ndash; 2022</p>
       </form>
     </div>
@@ -27,6 +30,53 @@
 </template>
 <script>
 Vue.component("login", {
-  template: "#login"
+  template: "#login",
+  data() {
+    return {
+      state: 'INIT',
+      error: null,
+      login: {
+        m: '',
+        otp: ''
+      }
+    }
+  },
+  methods: {
+    async doLogin() {
+      let next = 'OTP', url = ''
+      if (this.state === 'INIT') {
+        next = 'OTP'
+        url = '/auth/get'
+      } else {
+        url = '/auth/validate'
+      }
+
+      try {
+        let resBody = await wretch(url)
+            .post(this.login)
+            .json()
+
+
+        console.log('get otp', resBody)
+
+        if (next === 'OTP') {
+          this.state = 'OTP'
+        } else {
+          let j = JSON.parse(resBody)
+          localStorage.setItem('AUTH_TOKEN', j.authToken)
+          let at = jwt_decode(j.authToken)
+          console.log('at', at)
+        }
+      }catch (e) {
+        console.error('error in doLogin', e)
+        this.error = JSON.parse(e.text).title
+      }
+    }
+  },
+  computed: {
+    invalidMobile() {
+      return this.login.m.length !== 10
+    }
+  }
 });
 </script>
