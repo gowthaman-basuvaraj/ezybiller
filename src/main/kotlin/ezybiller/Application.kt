@@ -37,11 +37,11 @@ object Application {
                 it.compressionStrategy(CompressionStrategy.NONE)
                 it.jsonMapper(JavalinJackson(DB.om))
                 it.enableCorsForAllOrigins()
-                val staticFldr = System.getProperty("user.dir") + "/src/main/resources/static"
-                logger.warn("Dev?[$dev] Folder[$staticFldr] Exists?[${File(staticFldr).exists()}]")
+                val staticFolder = System.getProperty("user.dir") + "/src/main/resources/static"
+                logger.warn("Dev?[$dev] Folder[$staticFolder] Exists?[${File(staticFolder).exists()}]")
 
                 if (dev) {
-                    it.addStaticFiles(staticFldr, Location.EXTERNAL)
+                    it.addStaticFiles(staticFolder, Location.EXTERNAL)
                 } else {
                     it.addStaticFiles("/static", Location.CLASSPATH)
 
