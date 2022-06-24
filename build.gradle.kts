@@ -18,7 +18,6 @@ application {
 
 repositories {
     mavenCentral()
-    maven { url = uri("https://maven.pkg.jetbrains.space/public/p/ktor/eap") }
 }
 
 dependencies {
@@ -42,6 +41,7 @@ dependencies {
     implementation("org.apache.httpcomponents:httpclient:4.5.13")
     implementation("org.postgresql:postgresql:42.3.6")
 
+    implementation("org.threeten:threeten-extra:1.7.0")
 
     // query bean generation
     kapt("io.ebean:kotlin-querybean-generator:13.6.3")

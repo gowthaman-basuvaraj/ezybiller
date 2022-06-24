@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<migration xmlns="http://ebean-orm.github.io/xml/ns/dbmigration">
+    <changeSet type="apply">
+        <addColumn tableName="invoice">
+            <column name="invoice_type" type="varchar(9)" defaultValue="'QUOTATION'" notnull="true" checkConstraint="check ( invoice_type in ('QUOTATION','INVOICE'))" checkConstraintName="ck_invoice_invoice_type"/>
+        </addColumn>
+        <addUniqueConstraint constraintName="uniq_inv_no" tableName="invoice" columnNames="invoice_no,fy,tenant_id,store_id,invoice_type" oneToOne="false" nullableColumns=""/>
+    </changeSet>
+</migration>

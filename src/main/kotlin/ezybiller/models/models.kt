@@ -109,13 +109,27 @@ open class Product : TenantBase() {
     var variants: List<ProductVariant> = emptyList()
 }
 
+enum class InvoiceType {
+    QUOTATION, INVOICE
+}
+
 @Entity
+@io.ebean.annotation.Index(
+    name = "uniq_inv_no",
+    unique = true,
+    columnNames = ["invoice_no", "fy", "tenant_id", "store_id", "invoice_type"]
+)
 open class Invoice : TenantBase() {
 
     @ManyToOne
     var customer: Customer = Customer()
+
     @ManyToOne
     var store: Store = Store()
+
+    @Enumerated(EnumType.STRING)
+    @DbDefault("QUOTATION")
+    var invoiceType: InvoiceType = InvoiceType.QUOTATION
 
     @DbDefault("")
     var fy: String = ""

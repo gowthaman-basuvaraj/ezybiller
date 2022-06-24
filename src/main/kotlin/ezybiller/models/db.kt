@@ -106,12 +106,14 @@ object DB {
 
         fun saveInvoice(i: Invoice) {
             db.beginTransaction().use {
-                val fy = getFY()
+                val fy = getCurrFY()
 
                 if (i.id == 0L) {
                     val lastInv = db.find(Invoice::class.java)
                         .where()
                         .eq("fy", fy)
+                        .eq("invoiceType", i.invoiceType)
+                        .eq("store.id", i.store.id)
                         .orderBy("invoiceNo desc")
                         .setMaxRows(1)
                         .findList()
@@ -130,5 +132,33 @@ object DB {
         }
     }
 
-    fun getFY() = ""
+    fun getCurrFY(): String {
+
+        //if date after apr-01, then curr-year and next year
+        val dt = LocalDate.now()
+        return getFYForDate(dt)
+
+    }
+
+    private fun getFYForDate(dt: LocalDate): String {
+        val m = dt.monthValue
+        val y = dt.year
+
+        return if (m >= 4) {
+            "$y-${y + 1}"
+        } else {
+            "${y - 1}-$y"
+        }
+    }
+
+    @JvmStatic
+    fun main(args: Array<String>) {
+
+
+        val dt = LocalDate.parse("2022-04-01")
+        (0..11).forEach {
+            val md = dt.plusMonths(it.toLong())
+            println("$md => ${getFYForDate(md)}")
+        }
+    }
 }
