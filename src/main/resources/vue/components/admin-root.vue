@@ -26,7 +26,7 @@
         </div>
       </div>
     </nav>
-    <div class="container-fluid" style="margin-top: 80px">
+    <div class="container-fluid p-2 p-md-4" style="margin-top: 80px">
       <slot></slot>
     </div>
   </section>
