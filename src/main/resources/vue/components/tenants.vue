@@ -1,8 +1,8 @@
 <template id="tenants">
   <admin-root>
     <div class="d-flex justify-content-between my-3">
-      <h2>Tenants</h2>
-      <button class="btn btn-primary"
+      <h1>Tenants</h1>
+      <button class="btn btn-primary btn-lg"
               @click="editTenant(null)"
               data-bs-toggle="modal" data-bs-target="#tenantModal"
       >
@@ -10,8 +10,8 @@
       </button>
     </div>
 
-    <table class="table my-3">
-      <thead class="table-dark">
+    <table class="table my-3 table-striped">
+      <thead class="">
       <tr>
         <th>Name</th>
         <th>Mobile</th>

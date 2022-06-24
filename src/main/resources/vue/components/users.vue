@@ -1,8 +1,8 @@
 <template id="users">
   <admin-root>
     <div class="d-flex justify-content-between my-3">
-      <h2>Users</h2>
-      <button class="btn btn-primary"
+      <h1>Users</h1>
+      <button class="btn btn-primary btn-lg"
               @click="editUser(null)"
               data-bs-toggle="modal" data-bs-target="#userModal"
       >
@@ -10,8 +10,8 @@
       </button>
     </div>
 
-    <table class="table my-3" v-if="users.loaded">
-      <thead class="table-dark">
+    <table class="table my-3 table-striped" v-if="users.loaded">
+      <thead class="">
       <tr>
         <th>Name</th>
         <th>Mobile</th>
