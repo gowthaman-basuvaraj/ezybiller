@@ -6,6 +6,7 @@ import ezybiller.models.query.QUser
 import io.ebean.DatabaseFactory
 import io.ebean.config.DatabaseConfig
 import io.ebean.config.TenantMode
+import java.time.LocalDate
 
 data class Whom(
     val mobile: String,
@@ -48,5 +49,86 @@ object DB {
     fun getTenants() = db.find(Tenant::class.java).findList()
     fun getAllUsers() = db.find(User::class.java).findList()
 
-    fun findUser(m: String) = QUser().mobile.eq(m).findOne()
+    fun findUser(m: String? = null, id: Long? = null) =
+        if (m != null) QUser().mobile.eq(m).findOne()
+        else if (id != null) db.find(User::class.java, id)
+        else null
+
+
+    fun saveModel(c: Base) {
+        if (c.id == 0L) c.save()
+        else c.update()
+    }
+
+    fun findList(b: Class<out Base>) = db.find(b).findList()
+
+    fun findProducts(c: Long? = null) =
+        if (c == null) db.find(Product::class.java).findList()
+        else db.find(Product::class.java)
+            .where()
+            .eq("category.id", c)
+            .findList()
+
+
+    object InvoiceDB {
+
+        data class InvoiceSearch(
+            val from: LocalDate? = null,
+            val to: LocalDate? = null,
+            val customer: Long? = null,
+            val store: Long? = null,
+        )
+
+        fun getInvoices(s: InvoiceSearch): MutableList<Invoice> {
+
+            var q = db.find(Invoice::class.java).where()
+            if (s.from != null) {
+                q = q.ge("invoiceDate", s.from)
+            }
+            if (s.to != null) {
+                q = q.le("invoiceDate", s.to)
+            }
+            if (s.from == null && s.to == null) {
+                q = q.between("invoiceDate", LocalDate.now().minusDays(7), LocalDate.now().plusDays(1))
+            }
+            if (s.customer != null) {
+                q = q.eq("customer", db.find(Customer::class.java, s.customer))
+            }
+            if (s.store != null) {
+                q = q.eq("store", db.find(Store::class.java, s.store))
+            }
+
+            q = q.orderBy("invoiceNo")
+
+            return q.findList()
+
+        }
+
+        fun saveInvoice(i: Invoice) {
+            db.beginTransaction().use {
+                val fy = getFY()
+
+                if (i.id == 0L) {
+                    val lastInv = db.find(Invoice::class.java)
+                        .where()
+                        .eq("fy", fy)
+                        .orderBy("invoiceNo desc")
+                        .setMaxRows(1)
+                        .findList()
+
+                    i.fy = fy
+                    i.invoiceNo = (lastInv.firstOrNull()?.invoiceNo ?: 0) + 1
+                    i.sInvoiceNo =
+                        if (i.gst) "GST/${i.invoiceNo.toString().padStart(4, '0')}"
+                        else i.invoiceNo.toString()
+
+                    i.save()
+                } else {
+                    i.update()
+                }
+            }
+        }
+    }
+
+    fun getFY() = ""
 }

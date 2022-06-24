@@ -3,6 +3,7 @@ package ezybiller.models
 import io.ebean.Model
 import io.ebean.annotation.*
 import io.ebean.dbmigration.DbMigration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
 import javax.persistence.Index
@@ -111,14 +112,20 @@ open class Product : TenantBase() {
 @Entity
 open class Invoice : TenantBase() {
 
+    @ManyToOne
     var customer: Customer = Customer()
+    @ManyToOne
     var store: Store = Store()
 
+    @DbDefault("")
+    var fy: String = ""
     var invoiceNo: Int = 0
-    var invoiceDate: LocalDateTime = LocalDateTime.now()
+    var sInvoiceNo: String = ""
+
+    var invoiceDateTime: LocalDateTime = LocalDateTime.now()
+    var invoiceDate: LocalDate = LocalDate.now()
 
     var gst: Boolean = false
-    var taxPct: Double = 0.0
     var invoiceAmt: Double = 0.0
     var taxableAmt: Double = 0.0
     var taxAmt: Double = 0.0
@@ -128,7 +135,7 @@ open class Invoice : TenantBase() {
     var lineItems: List<LineItem> = arrayListOf()
 }
 
-data class LineItem(val productId: Long, val qty: Double, val price: Double)
+data class LineItem(val productId: Long, val qty: Double, val price: Double, val taxPct: Double)
 
 
 object GenMigration {

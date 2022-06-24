@@ -5,13 +5,12 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.int
-import ezybiller.models.DB
-import ezybiller.models.Tenant
-import ezybiller.models.User
+import ezybiller.models.*
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.core.compression.CompressionStrategy
 import io.javalin.http.BadRequestResponse
+import io.javalin.http.NotFoundResponse
 import io.javalin.http.UnauthorizedResponse
 import io.javalin.http.staticfiles.Location
 import io.javalin.http.util.ContextUtil.isLocalhost
@@ -166,33 +165,70 @@ object Application {
                 //user-apis
                 before("/api/*") {
                     //check auth?
+                    val jwt =
+                        (it.header("Authorization") ?: it.cookie("Authorization") ?: it.queryParam("Authorization")
+                        ?: throw UnauthorizedResponse())
+                    val l = Login.parseJWT(jwt)
+                    DB.setWhom(l)
                 }
                 path("/api") {
-                    get("/me") {}
+                    get("/me") {
+                        it.json(
+                            DB.findUser(id = DB.getWhom().id) ?: throw NotFoundResponse()
+                        )
+                    }
                     get("/dashboard") {}
                     path("/categories") {
-                        get("") {}
-                        post("") {}
+                        get("") {
+                            DB.findList(Category::class.java)
+                        }
+                        post("") {
+                            DB.saveModel(it.bodyAsClass<Category>())
+                        }
                     }
                     path("/products") {
-                        get("") {}
-                        post("") {}
+                        get("") {
+                            DB.findProducts(it.queryParam("category_id")?.toLongOrNull())
+                        }
+                        post("") {
+                            DB.saveModel(it.bodyAsClass<Product>())
+                        }
                     }
                     path("/invoices") {
-                        get("") {}
-                        post("") {}
+                        post("/q") {
+                            val invSearch = it.bodyAsClass<DB.InvoiceDB.InvoiceSearch>()
+
+                            it.json(
+                                DB.InvoiceDB.getInvoices(invSearch)
+                            )
+                        }
+                        post("") {
+                            DB.InvoiceDB.saveInvoice(it.bodyAsClass())
+                        }
                     }
                     path("/users") {
-                        get("") {}
-                        post("") {}
+                        get("") {
+                            DB.findList(User::class.java)
+                        }
+                        post("") {
+                            DB.saveModel(it.bodyAsClass<Product>())
+                        }
                     }
                     path("/stores") {
-                        get("") {}
-                        post("") {}
+                        get("") {
+                            DB.findList(Store::class.java)
+                        }
+                        post("") {
+                            DB.saveModel(it.bodyAsClass<Store>())
+                        }
                     }
                     path("/customers") {
-                        get("") {}
-                        post("") {}
+                        get("") {
+                            DB.findList(Customer::class.java)
+                        }
+                        post("") {
+                            DB.saveModel(it.bodyAsClass<Customer>())
+                        }
                     }
                 }
             }

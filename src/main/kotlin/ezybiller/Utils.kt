@@ -1,7 +1,9 @@
 package ezybiller
 
 import ezybiller.models.User
+import ezybiller.models.Whom
 import io.javalin.core.security.RouteRole
+import io.javalin.http.UnauthorizedResponse
 import io.jsonwebtoken.Claims
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
@@ -29,7 +31,8 @@ data class Login(val m: String, val otp: String = "") {
             mapOf(
                 "mobile" to m,
                 "role" to if (m == appConfig.superAdminMobile()) AppRole.SUPER_ADMIN else if (u.admin) AppRole.ADMIN else AppRole.AUTH,
-                "tenantId" to if (m == appConfig.superAdminMobile()) 0L else u.tenant.id
+                "tenantId" to if (m == appConfig.superAdminMobile()) 0L else u.tenant.id,
+                "userId" to if (m == appConfig.superAdminMobile()) 0L else u.id
             )
         )
         .signWith(Keys.hmacShaKeyFor(SIGN_KEY.toByteArray()))
@@ -39,6 +42,22 @@ data class Login(val m: String, val otp: String = "") {
     fun otpKey() = "OTP:${m}"
 
     fun isSuperAdmin() = m == appConfig.superAdminMobile()
+
+    companion object {
+        fun parseJWT(j: String): Whom {
+            val claims =
+                Jwts.parserBuilder().setSigningKey(Keys.hmacShaKeyFor(SIGN_KEY.toByteArray())).build().parseClaimsJws(j)
+
+            val b = claims.body as Map<String, Any>
+            return Whom(
+                role = AppRole.valueOf((b["role"] as String?) ?: throw UnauthorizedResponse()),
+                tenantId = (b["tenantId"] as Long?) ?: throw UnauthorizedResponse(),
+                id = (b["userId"] as Long?) ?: throw UnauthorizedResponse(),
+                admin = b["admin"] as Boolean? ?: throw UnauthorizedResponse(),
+                mobile = b["mobile"] as String? ?: throw UnauthorizedResponse(),
+            )
+        }
+    }
 }
 
 

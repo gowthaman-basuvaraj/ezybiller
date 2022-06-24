@@ -29,10 +29,14 @@
         <createTable name="invoice" pkName="pk_invoice">
             <column name="id" type="bigint" primaryKey="true"/>
             <column name="tenant_id" type="bigint" notnull="true" references="tenant.id" foreignKeyName="fk_invoice_tenant_id" foreignKeyIndex="ix_invoice_tenant_id"/>
+            <column name="customer_id" type="bigint" notnull="true" references="customer.id" foreignKeyName="fk_invoice_customer_id" foreignKeyIndex="ix_invoice_customer_id"/>
+            <column name="store_id" type="bigint" notnull="true" references="store.id" foreignKeyName="fk_invoice_store_id" foreignKeyIndex="ix_invoice_store_id"/>
+            <column name="fy" type="varchar" defaultValue="''" notnull="true"/>
             <column name="invoice_no" type="integer" notnull="true"/>
-            <column name="invoice_date" type="localdatetime" notnull="true"/>
+            <column name="s_invoice_no" type="varchar" notnull="true"/>
+            <column name="invoice_date_time" type="localdatetime" notnull="true"/>
+            <column name="invoice_date" type="date" notnull="true"/>
             <column name="gst" type="boolean" defaultValue="false" notnull="true"/>
-            <column name="tax_pct" type="double" notnull="true"/>
             <column name="invoice_amt" type="double" notnull="true"/>
             <column name="taxable_amt" type="double" notnull="true"/>
             <column name="tax_amt" type="double" notnull="true"/>
