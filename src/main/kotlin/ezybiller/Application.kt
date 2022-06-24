@@ -9,9 +9,7 @@ import ezybiller.models.*
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.core.compression.CompressionStrategy
-import io.javalin.http.BadRequestResponse
-import io.javalin.http.NotFoundResponse
-import io.javalin.http.UnauthorizedResponse
+import io.javalin.http.*
 import io.javalin.http.staticfiles.Location
 import io.javalin.http.util.ContextUtil.isLocalhost
 import io.javalin.plugin.json.JavalinJackson
@@ -53,10 +51,19 @@ object Application {
                         val authToken = ctx.cookie("authToken")
                             ?: ctx.queryParam(header)
                             ?: ctx.header(header)
-                            ?: throw UnauthorizedResponse("auth missing for ${ctx.path()}")
+
+                        val path = ctx.path()
+                        logger.warn("Path[$path] AT?[$authToken]")
+                        if (authToken == null &&
+                            (path.startsWith("/app") || path.startsWith("/admin"))
+                        ) {
+                            throw LoginRequired
+                        }
 
 
-                        val claims = authToken.parseJwt()
+                        val claims =
+                            authToken?.parseJwt() ?: throw UnauthorizedResponse("auth missing for $path")
+
                         val mobile = (claims["mobile"] as String?) ?: throw UnauthorizedResponse("mobile missing")
                         val role = (claims["role"] as String?) ?: throw UnauthorizedResponse("role missing")
 
@@ -233,6 +240,7 @@ object Application {
                 }
             }
 
+            app.exception(LoginRequired::class.java) { _, ctx -> ctx.redirect("/login") }
 
             app.start(port)
         }
@@ -244,3 +252,5 @@ object Application {
         App().main(args)
     }
 }
+
+object LoginRequired : Exception()
