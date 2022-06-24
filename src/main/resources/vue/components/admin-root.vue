@@ -2,7 +2,7 @@
   <section>
     <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
       <div class="container-fluid">
-        <a class="navbar-brand" href="#">
+        <a class="navbar-brand" href="/admin">
           <img src="/img/logo-white-img.png" alt="" width="30" class="d-inline-block align-text-top">
           EzyBiller
         </a>

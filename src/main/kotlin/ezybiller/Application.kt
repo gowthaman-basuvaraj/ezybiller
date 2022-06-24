@@ -103,8 +103,9 @@ object Application {
             }
 
             app.routes {
-                get("/") {}
-
+                get("/") {
+                    //todo: make a static page
+                }
                 get("/login", VueComponent("login"))
                 path("/admin") {
                     get("") { it.redirect("/admin/tenants") }
