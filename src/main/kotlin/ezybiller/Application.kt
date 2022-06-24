@@ -61,18 +61,34 @@ object Application {
                         }
 
 
-                        val claims =
-                            authToken?.parseJwt() ?: throw UnauthorizedResponse("auth missing for $path")
+                        val claims = Login.parseJWT(authToken ?: throw UnauthorizedResponse("auth missing for $path"))
 
-                        val mobile = (claims["mobile"] as String?) ?: throw UnauthorizedResponse("mobile missing")
-                        val role = (claims["role"] as String?) ?: throw UnauthorizedResponse("role missing")
 
-                        val appRole = AppRole.valueOf(role)
+                        val appRole = claims.role
 
                         if (!routeRoles.contains(appRole)) throw UnauthorizedResponse("not allowed")
 
                         if (appRole != AppRole.SUPER_ADMIN) {
-                            val u = DB.findUser(mobile) ?: throw UnauthorizedResponse("user missing")
+                            val u = DB.findUser(claims.mobile) ?: throw UnauthorizedResponse("user missing")
+                            DB.setWhom(
+                                Whom(
+                                    mobile = u.mobile,
+                                    id = u.id,
+                                    tenantId = u.tenant.id,
+                                    admin = u.admin,
+                                    role = appRole
+                                )
+                            )
+                        } else {
+                            DB.setWhom(
+                                Whom(
+                                    mobile = claims.mobile,
+                                    id = 0L,
+                                    tenantId = 0L,
+                                    admin = true,
+                                    role = AppRole.SUPER_ADMIN
+                                )
+                            )
                         }
 
 

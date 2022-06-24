@@ -13,11 +13,7 @@ import org.aeonbits.owner.Reloadable
 import redis.clients.jedis.JedisPooled
 import java.security.SecureRandom
 
-fun String.parseJwt(): Claims {
-    return Jwts.parserBuilder()
-        .setSigningKey(Keys.hmacShaKeyFor(SIGN_KEY.toByteArray()))
-        .build().parseClaimsJws(this).body
-}
+
 
 enum class AppRole : RouteRole {
     ANON, AUTH, SUPER_ADMIN, ADMIN
