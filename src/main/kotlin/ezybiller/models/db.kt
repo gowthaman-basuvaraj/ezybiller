@@ -7,6 +7,7 @@ import io.ebean.DatabaseFactory
 import io.ebean.config.DatabaseConfig
 import io.ebean.config.TenantMode
 import java.time.LocalDate
+import kotlin.reflect.full.memberProperties
 
 data class Whom(
     val mobile: String,
@@ -14,7 +15,14 @@ data class Whom(
     val tenantId: Long?,
     val admin: Boolean,
     val role: AppRole
-)
+) {
+
+    fun asMap(): Map<String, Any?> {
+        val props = Whom::class.memberProperties.associateBy { it.name }
+        return props.keys.associateWith { props[it]?.get(this) }
+    }
+}
+
 
 object DB {
 
@@ -30,7 +38,9 @@ object DB {
 
     fun getWhom() = whom.get()
 
-    val om = jacksonObjectMapper()
+    val om = jacksonObjectMapper().apply {
+        findAndRegisterModules()
+    }
 
     private val db = DatabaseFactory.create(
         DatabaseConfig().apply {
@@ -42,7 +52,12 @@ object DB {
             tenantMode = TenantMode.PARTITION
 
             setCurrentUserProvider { whom.get().id }
-            setCurrentTenantProvider { whom.get().tenantId }
+            setCurrentTenantProvider {
+                whom.get().tenantId.run {
+                    if (this == 0L) null
+                    else this
+                }
+            }
         }
     )
 

@@ -10,9 +10,9 @@ import io.jsonwebtoken.security.Keys
 import org.aeonbits.owner.Config
 import org.aeonbits.owner.ConfigFactory
 import org.aeonbits.owner.Reloadable
+import org.slf4j.LoggerFactory
 import redis.clients.jedis.JedisPooled
 import java.security.SecureRandom
-
 
 
 enum class AppRole : RouteRole {
@@ -22,14 +22,15 @@ enum class AppRole : RouteRole {
 const val SIGN_KEY = "TheLandOfMakeBelieve-BugsFizz-StarsInYourEyesLittleOne-2022"
 
 data class Login(val m: String, val otp: String = "") {
-    fun makeJwt(u: User) = Jwts.builder()
+    fun makeJwt(u: User): String = Jwts.builder()
         .addClaims(
-            mapOf(
-                "mobile" to m,
-                "role" to if (m == appConfig.superAdminMobile()) AppRole.SUPER_ADMIN else if (u.admin) AppRole.ADMIN else AppRole.AUTH,
-                "tenantId" to if (m == appConfig.superAdminMobile()) 0L else u.tenant.id,
-                "userId" to if (m == appConfig.superAdminMobile()) 0L else u.id
-            )
+            Whom(
+                mobile = m,
+                admin = ((m == appConfig.superAdminMobile()) || u.admin),
+                role = if (m == appConfig.superAdminMobile()) AppRole.SUPER_ADMIN else if (u.admin) AppRole.ADMIN else AppRole.AUTH,
+                tenantId = if (m == appConfig.superAdminMobile()) 0L else u.tenant.id,
+                id = if (m == appConfig.superAdminMobile()) 0L else u.id
+            ).asMap()
         )
         .signWith(Keys.hmacShaKeyFor(SIGN_KEY.toByteArray()))
         .compact()
@@ -40,17 +41,19 @@ data class Login(val m: String, val otp: String = "") {
     fun isSuperAdmin() = m == appConfig.superAdminMobile()
 
     companion object {
+        private val logger = LoggerFactory.getLogger("Login")
         fun parseJWT(j: String): Whom {
             val claims =
                 Jwts.parserBuilder().setSigningKey(Keys.hmacShaKeyFor(SIGN_KEY.toByteArray())).build().parseClaimsJws(j)
 
             val b = claims.body as Map<String, Any>
+            logger.warn("for $j => $b")
             return Whom(
-                role = AppRole.valueOf((b["role"] as String?) ?: throw UnauthorizedResponse()),
-                tenantId = (b["tenantId"] as Long?) ?: throw UnauthorizedResponse(),
-                id = (b["userId"] as Long?) ?: throw UnauthorizedResponse(),
-                admin = b["admin"] as Boolean? ?: throw UnauthorizedResponse(),
-                mobile = b["mobile"] as String? ?: throw UnauthorizedResponse(),
+                role = AppRole.valueOf((b["role"] as String?) ?: throw UnauthorizedResponse("role missing")),
+                tenantId = (b["tenantId"] as Int?)?.toLong() ?: throw UnauthorizedResponse("tenantId missing"),
+                id = (b["id"] as Int?)?.toLong() ?: throw UnauthorizedResponse("id missing"),
+                admin = b["admin"] as Boolean? ?: throw UnauthorizedResponse("admin missing"),
+                mobile = b["mobile"] as String? ?: throw UnauthorizedResponse("mobile missing"),
             )
         }
     }

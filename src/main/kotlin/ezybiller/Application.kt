@@ -171,7 +171,7 @@ object Application {
                             it.json(DB.getTenants())
                         }
                         post("") {
-                            it.bodyAsClass<Tenant>().save()
+                            DB.saveModel(it.bodyAsClass<Tenant>())
                         }
                     }
                     path("/users") {
@@ -179,7 +179,7 @@ object Application {
                             it.json(DB.getAllUsers())
                         }
                         post("") {
-                            it.bodyAsClass<User>().save()
+                            DB.saveModel(it.bodyAsClass<User>())
                         }
                     }
                 }
@@ -226,7 +226,7 @@ object Application {
                             )
                         }
                         post("") {
-                            DB.InvoiceDB.saveInvoice(it.bodyAsClass())
+                            DB.InvoiceDB.saveInvoice(it.bodyAsClass<Invoice>())
                         }
                     }
                     path("/users") {

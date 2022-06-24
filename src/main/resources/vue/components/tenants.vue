@@ -2,7 +2,10 @@
   <admin-root>
     <div class="d-flex justify-content-between my-3">
       <h2>Tenants</h2>
-      <button class="btn btn-primary">
+      <button class="btn btn-primary"
+              @click="editTenant(null)"
+              data-bs-toggle="modal" data-bs-target="#tenantModal"
+      >
         New Tenant
       </button>
     </div>
@@ -20,11 +23,38 @@
         <td>{{ t.name }}</td>
         <td>{{ t.mobile }}</td>
         <td>
-          <button class="btn btn-sm btn-info">Edit</button>
+          <button class="btn btn-primary"
+                  @click="editTenant(t)"
+                  data-bs-toggle="modal" data-bs-target="#tenantModal"
+          >Edit</button>
         </td>
       </tr>
       </tbody>
     </table>
+    <div class="modal" tabindex="-1" id="tenantModal">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Add/Edit Tenant</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="form-floating mb-3">
+              <input type="text" class="form-control" v-model="tenant.name">
+              <label>Name</label>
+            </div>
+            <div class="form-floating mb-3">
+              <input type="tel" class="form-control" v-model="tenant.mobile">
+              <label>Mobile</label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="saveTenant">Save changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </admin-root>
 </template>
 <script>
@@ -32,7 +62,17 @@ Vue.component("tenants", {
   template: "#tenants",
   data() {
     return {
+      tenant: {},
       tenants: new LoadableData("/admin-api/tenants")
+    }
+  },
+  methods: {
+    editTenant(t){
+      this.tenant = Object.assign({}, t || {name: '', mobile: ''})
+    },
+    async saveTenant(){
+      await axios.post("/admin-api/tenants", this.tenant)
+      this.tenants.refreshAll()
     }
   }
 });
