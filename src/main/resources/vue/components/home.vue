@@ -1,5 +1,7 @@
 <template id="home">
-  <section></section>
+  <app-root>
+    <h1>Welcome to EzyBiller</h1>
+  </app-root>
 </template>
 <script>
 Vue.component("home", {

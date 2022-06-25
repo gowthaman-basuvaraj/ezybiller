@@ -67,9 +67,11 @@ Vue.component("login", {
         } else {
           localStorage.setItem('AUTH_TOKEN', resBody.authToken)
           let at = jwt_decode(resBody.authToken)
-          console.log('at', at)
           if (at.role === 'SUPER_ADMIN') {
             window.location.href = '/admin'
+          }
+          if (at.role === 'ADMIN' || at.role === 'AUTH') {
+            window.location.href = '/app'
           }
         }
       } catch (e) {

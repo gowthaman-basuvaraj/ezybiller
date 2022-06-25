@@ -66,7 +66,9 @@ object Application {
 
                         val appRole = claims.role
 
-                        if (!routeRoles.contains(appRole)) throw UnauthorizedResponse("not allowed")
+                        if (!routeRoles.contains(appRole)) {
+                            throw UnauthorizedResponse("not allowed")
+                        }
 
                         if (appRole != AppRole.SUPER_ADMIN) {
                             val u = DB.findUser(claims.mobile) ?: throw UnauthorizedResponse("user missing")
@@ -99,7 +101,10 @@ object Application {
 
             JavalinVue.stateFunction = {
                 //default state function
-                mapOf("state" to "global")
+                mapOf(
+                    "state" to "global",
+                    "whom" to DB.getWhom()
+                )
             }
 
             app.routes {
@@ -107,16 +112,17 @@ object Application {
                     //todo: make a static page
                 }
                 get("/login", VueComponent("login"))
+                get("/logout", VueComponent("logout"))
                 path("/admin") {
                     get("") { it.redirect("/admin/tenants") }
                     get("/tenants", VueComponent("tenants"), AppRole.SUPER_ADMIN)
                     get("/users", VueComponent("users"), AppRole.SUPER_ADMIN)
                 }
                 path("/app") {
-                    get("", VueComponent("home"), AppRole.AUTH)
-                    get("/catalog", VueComponent("items"), AppRole.AUTH)
-                    get("/customer", VueComponent("customers"), AppRole.AUTH)
-                    get("/billing", VueComponent("bills"), AppRole.AUTH)
+                    get("", VueComponent("home"), AppRole.AUTH, AppRole.ADMIN)
+                    get("/catalog", VueComponent("items"), AppRole.AUTH, AppRole.ADMIN)
+                    get("/customer", VueComponent("customers"), AppRole.AUTH, AppRole.ADMIN)
+                    get("/billing", VueComponent("bills"), AppRole.AUTH, AppRole.ADMIN)
                     get("/setting", VueComponent("settings"), AppRole.ADMIN)
                 }
 
@@ -190,8 +196,11 @@ object Application {
                 before("/api/*") {
                     //check auth?
                     val jwt =
-                        (it.header("Authorization") ?: it.cookie("Authorization") ?: it.queryParam("Authorization")
-                        ?: throw UnauthorizedResponse())
+                        (it.header("Authorization")
+                            ?: it.cookie("Authorization")
+                            ?: it.cookie("authToken")
+                            ?: it.queryParam("Authorization")
+                            ?: throw UnauthorizedResponse())
                     val l = Login.parseJWT(jwt)
                     DB.setWhom(l)
                 }
@@ -204,7 +213,7 @@ object Application {
                     get("/dashboard") {}
                     path("/categories") {
                         get("") {
-                            DB.findList(Category::class.java)
+                            it.json(DB.findList(Category::class.java))
                         }
                         post("") {
                             DB.saveModel(it.bodyAsClass<Category>())
@@ -212,7 +221,7 @@ object Application {
                     }
                     path("/products") {
                         get("") {
-                            DB.findProducts(it.queryParam("category_id")?.toLongOrNull())
+                            it.json(DB.findProducts(it.queryParam("category_id")?.toLongOrNull()))
                         }
                         post("") {
                             DB.saveModel(it.bodyAsClass<Product>())
@@ -232,7 +241,7 @@ object Application {
                     }
                     path("/users") {
                         get("") {
-                            DB.findList(User::class.java)
+                            it.json(DB.findList(User::class.java))
                         }
                         post("") {
                             DB.saveModel(it.bodyAsClass<Product>())
@@ -240,7 +249,7 @@ object Application {
                     }
                     path("/stores") {
                         get("") {
-                            DB.findList(Store::class.java)
+                            it.json(DB.findList(Store::class.java))
                         }
                         post("") {
                             DB.saveModel(it.bodyAsClass<Store>())
@@ -248,7 +257,7 @@ object Application {
                     }
                     path("/customers") {
                         get("") {
-                            DB.findList(Customer::class.java)
+                            it.json(DB.findList(Customer::class.java))
                         }
                         post("") {
                             DB.saveModel(it.bodyAsClass<Customer>())

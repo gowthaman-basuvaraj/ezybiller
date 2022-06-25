@@ -15,6 +15,7 @@
       <tr>
         <th>Name</th>
         <th>Mobile</th>
+        <th>Admin?</th>
         <th>Tenant</th>
         <th>&nbsp;</th>
       </tr>
@@ -23,6 +24,7 @@
       <tr v-for="t of users.data" :key="t.id">
         <td>{{ t.name }}</td>
         <td>{{ t.mobile }}</td>
+        <td>{{ t.admin }}</td>
         <td>{{ t.tenant.name }}</td>
         <td>
           <button class="btn btn-primary"
@@ -54,6 +56,14 @@
                 <option v-for="t of tenants.data" :value="t.id">{{t.name}}</option>
               </select>
               <label>Tenant</label>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" value=""
+                     v-model="user.admin"
+                     id="flexCheckDefault">
+              <label class="form-check-label" for="flexCheckDefault">
+                Admin?
+              </label>
             </div>
           </div>
           <div class="modal-footer">
