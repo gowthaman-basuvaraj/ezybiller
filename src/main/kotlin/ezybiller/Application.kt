@@ -113,11 +113,11 @@ object Application {
                     get("/users", VueComponent("users"), AppRole.SUPER_ADMIN)
                 }
                 path("/app") {
-                    get("", VueComponent("dashboard"), AppRole.AUTH)
-                    get("/catalog", VueComponent("catalog"), AppRole.AUTH)
-                    get("/customer", VueComponent("customer"), AppRole.AUTH)
-                    get("/billing", VueComponent("billing"), AppRole.AUTH)
-                    get("/setting", VueComponent("setting"), AppRole.ADMIN)
+                    get("", VueComponent("home"), AppRole.AUTH)
+                    get("/catalog", VueComponent("items"), AppRole.AUTH)
+                    get("/customer", VueComponent("customers"), AppRole.AUTH)
+                    get("/billing", VueComponent("bills"), AppRole.AUTH)
+                    get("/setting", VueComponent("settings"), AppRole.ADMIN)
                 }
 
 

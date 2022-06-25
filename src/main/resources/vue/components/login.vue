@@ -41,6 +41,9 @@ Vue.component("login", {
       }
     }
   },
+  async created() {
+    //todo, if loggedin send to correct page
+  },
   methods: {
     async doLogin() {
       let next = '', url = ''

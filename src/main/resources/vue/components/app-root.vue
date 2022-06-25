@@ -16,13 +16,16 @@
               <a class="nav-link active" aria-current="page" href="/app">Home</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/app/items">Items</a>
+              <a class="nav-link" href="/app/catalog">Items</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/app/customers">Customers</a>
+              <a class="nav-link" href="/app/customer">Customers</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/app/bills">Bills</a>
+              <a class="nav-link" href="/app/billing">Bills</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/app/setting">Settings</a>
             </li>
           </ul>
 
