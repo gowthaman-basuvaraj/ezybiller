@@ -24,8 +24,11 @@ kapt {
 
 repositories {
     mavenCentral()
-    flatDir {
-        dirs("lib")
+    maven("https://maven.basuvaraj.com/releases"){
+        credentials {
+            username = "gowthamanb"
+            password = "gngBr00k"
+        }
     }
 }
 
@@ -50,7 +53,7 @@ dependencies {
     implementation("redis.clients:jedis:4.2.3")
     implementation("org.apache.httpcomponents:httpclient:4.5.13")
     implementation("org.postgresql:postgresql:42.3.6")
-    implementation(":JavalinVueReload-1.0")
+    implementation("gowthaman.info:javalin-vue-reload:1.0")
     implementation("org.threeten:threeten-extra:1.7.0")
 
     // query bean generation
