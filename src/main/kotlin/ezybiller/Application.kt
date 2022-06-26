@@ -7,7 +7,7 @@ import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.int
 import ezybiller.models.*
 import gowthaman.info.javalin.vue.AutoReloadVuePlugin
-import gowthaman.info.javalin.vue.ReloadVueRender
+import gowthaman.info.javalin.vue.AutoReloadVuePlugin.Companion.reloadableVue
 import io.javalin.Javalin
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.core.compression.CompressionStrategy
@@ -16,8 +16,6 @@ import io.javalin.http.staticfiles.Location
 import io.javalin.http.util.ContextUtil.isLocalhost
 import io.javalin.plugin.json.JavalinJackson
 import io.javalin.plugin.rendering.vue.JavalinVue
-import io.javalin.plugin.rendering.vue.VueComponent
-import io.javalin.plugin.rendering.vue.VueRenderer
 import org.apache.http.client.methods.HttpGet
 import org.apache.http.impl.client.HttpClients
 import org.slf4j.LoggerFactory
@@ -28,7 +26,6 @@ object Application {
     class App : CliktCommand() {
         private val port: Int by option(help = "port to run").int().required()
         private val dev: Boolean by option(help = "is dev?").flag()
-
 
         private val logger = LoggerFactory.getLogger("App")
         override fun run() {
@@ -120,19 +117,19 @@ object Application {
                 get("/") {
                     //todo: make a static page
                 }
-                get("/login", vue("login"))
-                get("/logout", vue("logout"))
+                get("/login", reloadableVue("login", dev))
+                get("/logout", reloadableVue("logout", dev))
                 path("/admin") {
                     get("") { it.redirect("/admin/tenants") }
-                    get("/tenants", vue("tenants"), AppRole.SUPER_ADMIN)
-                    get("/users", vue("users"), AppRole.SUPER_ADMIN)
+                    get("/tenants", reloadableVue("tenants", dev), AppRole.SUPER_ADMIN)
+                    get("/users", reloadableVue("users", dev), AppRole.SUPER_ADMIN)
                 }
                 path("/app") {
-                    get("", vue("home"), AppRole.AUTH, AppRole.ADMIN)
-                    get("/catalog", vue("items"), AppRole.AUTH, AppRole.ADMIN)
-                    get("/customer", vue("customers"), AppRole.AUTH, AppRole.ADMIN)
-                    get("/billing", vue("bills"), AppRole.AUTH, AppRole.ADMIN)
-                    get("/setting", vue("settings"), AppRole.ADMIN)
+                    get("", reloadableVue("home", dev), AppRole.AUTH, AppRole.ADMIN)
+                    get("/catalog", reloadableVue("items", dev), AppRole.AUTH, AppRole.ADMIN)
+                    get("/customer", reloadableVue("customers", dev), AppRole.AUTH, AppRole.ADMIN)
+                    get("/billing", reloadableVue("bills", dev), AppRole.AUTH, AppRole.ADMIN)
+                    get("/setting", reloadableVue("settings", dev), AppRole.ADMIN)
                 }
 
 
@@ -281,7 +278,6 @@ object Application {
         }
 
 
-        private fun vue(c: String) = VueComponent(c, renderer = if (dev) ReloadVueRender() else VueRenderer())
     }
 
     @JvmStatic

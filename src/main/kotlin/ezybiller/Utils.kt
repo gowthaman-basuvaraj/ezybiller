@@ -73,10 +73,6 @@ data class Login(val m: String, val otp: String = "") {
         }
     }
 }
-
-
-
-
 @Config.Sources(
     "file:///var/tmp/ezy-biller.conf"
 )
