@@ -15,6 +15,7 @@ import io.javalin.http.util.ContextUtil.isLocalhost
 import io.javalin.plugin.json.JavalinJackson
 import io.javalin.plugin.rendering.vue.JavalinVue
 import io.javalin.plugin.rendering.vue.VueComponent
+import io.javalin.plugin.rendering.vue.VueRenderer
 import org.apache.http.client.methods.HttpGet
 import org.apache.http.impl.client.HttpClients
 import org.slf4j.LoggerFactory
@@ -45,7 +46,9 @@ object Application {
                     it.addStaticFiles("/static", Location.CLASSPATH)
 
                 }
-                it.registerPlugin(AutoReloadVuePlugin(File(vueFolder)))
+                if (dev) {
+                    it.registerPlugin(AutoReloadVuePlugin(File(vueFolder)))
+                }
                 it.accessManager { handler, ctx, routeRoles ->
 
                     if (routeRoles.isNotEmpty()) {
@@ -274,7 +277,7 @@ object Application {
         }
 
 
-        private fun vue(c: String) = VueComponent(c, renderer = ReloadVueRender())
+        private fun vue(c: String) = VueComponent(c, renderer = if (dev) ReloadVueRender() else VueRenderer())
     }
 
     @JvmStatic
