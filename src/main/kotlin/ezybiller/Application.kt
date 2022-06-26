@@ -47,7 +47,7 @@ object Application {
 
                 }
                 if (dev) {
-                    it.registerPlugin(AutoReloadVuePlugin(File(vueFolder)))
+                    it.registerPlugin(AutoReloadVuePlugin(File(vueFolder), File(staticFolder)))
                 }
                 it.accessManager { handler, ctx, routeRoles ->
 

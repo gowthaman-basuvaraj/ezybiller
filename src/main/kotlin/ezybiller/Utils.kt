@@ -85,7 +85,7 @@ data class FileChanged(
     val f: String = ""
 )
 
-class AutoReloadVuePlugin(private val vueFilesFolder: File) : Plugin, PluginLifecycleInit {
+class AutoReloadVuePlugin(private vararg val vueFilesFolder: File) : Plugin, PluginLifecycleInit {
 
     companion object {
         private val fileChanged = AtomicReference<FileChanged>(FileChanged())
@@ -107,12 +107,15 @@ class AutoReloadVuePlugin(private val vueFilesFolder: File) : Plugin, PluginLife
     }
 
     override fun init(app: Javalin) {
-        startWatcher(vueFilesFolder)
-        vueFilesFolder
-            .listFiles { f -> f.isDirectory }
-            ?.forEach {
-                startWatcher(it)
-            }
+        vueFilesFolder.forEach { vf ->
+
+            startWatcher(vf)
+
+            vf.listFiles { f -> f.isDirectory }
+                ?.forEach {
+                    startWatcher(it)
+                }
+        }
 
 
         Executors.newSingleThreadScheduledExecutor().scheduleAtFixedRate({
