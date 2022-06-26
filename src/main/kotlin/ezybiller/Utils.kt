@@ -76,9 +76,8 @@ data class Login(val m: String, val otp: String = "") {
 
 
 class ReloadVueRender() : VueRenderer() {
-    override fun preRender(layout: String, ctx: Context) = layout // no changes by default
     override fun postRender(layout: String, ctx: Context) =
-        layout + "<script src='/js/reload.js'></script>" // no changes by default
+        "$layout<script src='/js/reload.js'></script>"
 }
 
 data class FileChanged(
