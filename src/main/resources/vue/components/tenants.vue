@@ -24,6 +24,7 @@
       <tr v-for="t of tenants.data" :key="t.id">
         <td>{{ t.name }}</td>
         <td>{{ t.mobile }}</td>
+        <td>{{ t.address }}</td>
         <td>
           <div class="w-100 text-end">
             <button class="btn btn-primary"
@@ -53,6 +54,10 @@
             <div class="form-floating mb-3">
               <input type="tel" class="form-control" v-model="tenant.mobile">
               <label>Mobile</label>
+            </div>
+            <div class="form-floating mb-3">
+              <textarea rows="5" class="form-control" v-model="tenant.address"></textarea>
+              <label>Address</label>
             </div>
           </div>
           <div class="modal-footer">
