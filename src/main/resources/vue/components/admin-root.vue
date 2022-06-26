@@ -13,18 +13,26 @@
         <div class="collapse navbar-collapse" id="navbarCollapse">
           <ul class="navbar-nav me-auto mb-2 mb-md-0">
             <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="/admin">Home</a>
+              <a class="nav-link active" aria-current="page" href="/admin">
+                <i class="fas fa-home"></i>
+                Home</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/admin/tenants">Tenants</a>
+              <a class="nav-link" href="/admin/tenants">
+                <i class="fas fa-buildings"></i>
+                Tenants</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/admin/users">Users</a>
+              <a class="nav-link" href="/admin/users">
+                <i class="fas fa-users"></i>
+                Users</a>
             </li>
           </ul>
           <ul class="navbar-nav ms-auto mb-2 mb-md-0">
             <li class="nav-item">
-              <a class="nav-link" href="/logout">Logout</a>
+              <a class="nav-link" href="/logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout</a>
             </li>
           </ul>
         </div>

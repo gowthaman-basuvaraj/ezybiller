@@ -4,12 +4,13 @@
       <h1>Users</h1>
       <button class="btn btn-primary btn-lg"
               @click="editUser(null)"
-              data-bs-toggle="modal" data-bs-target="#userModal"
-      >
+              data-bs-toggle="modal"
+              data-bs-target="#userModal">
+        <i class="fas fa-plus"></i>
         New User
       </button>
     </div>
-
+    <hr>
     <table class="table my-3 table-striped" v-if="users.loaded">
       <thead class="">
       <tr>
@@ -29,8 +30,11 @@
         <td>
           <button class="btn btn-primary"
                   @click="editUser(t)"
-                  data-bs-toggle="modal" data-bs-target="#userModal"
-          >Edit</button>
+                  data-bs-toggle="modal"
+                  data-bs-target="#userModal">
+            <i class="fas fa-edit"></i>
+            Edit
+          </button>
         </td>
       </tr>
       </tbody>
@@ -53,7 +57,7 @@
             </div>
             <div class="form-floating mb-3">
               <select class="form-select" v-model="user.tenant.id">
-                <option v-for="t of tenants.data" :value="t.id">{{t.name}}</option>
+                <option v-for="t of tenants.data" :value="t.id">{{ t.name }}</option>
               </select>
               <label>Tenant</label>
             </div>
@@ -67,8 +71,14 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="saveUser">Save changes</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              <i class="fas fa-times"></i>
+              Close
+            </button>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="saveUser">
+              <i class="fas fa-save"></i>
+              Save Changes
+            </button>
           </div>
         </div>
       </div>
@@ -86,10 +96,10 @@ Vue.component("users", {
     }
   },
   methods: {
-    editUser(t){
+    editUser(t) {
       this.user = Object.assign({}, t || {name: '', mobile: '', tenant: {}})
     },
-    async saveUser(){
+    async saveUser() {
       await axios.post("/admin-api/users", this.user)
       this.users.refreshAll()
     }

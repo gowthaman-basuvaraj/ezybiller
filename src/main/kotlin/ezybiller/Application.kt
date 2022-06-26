@@ -36,6 +36,7 @@ object Application {
                 it.jsonMapper(JavalinJackson(DB.om))
                 it.enableCorsForAllOrigins()
                 val staticFolder = System.getProperty("user.dir") + "/src/main/resources/static"
+                val vueFolder = System.getProperty("user.dir") + "/src/main/resources/vue"
                 logger.warn("Dev?[$dev] Folder[$staticFolder] Exists?[${File(staticFolder).exists()}]")
 
                 if (dev) {
@@ -44,6 +45,7 @@ object Application {
                     it.addStaticFiles("/static", Location.CLASSPATH)
 
                 }
+                it.registerPlugin(AutoReloadVuePlugin(File(vueFolder)))
                 it.accessManager { handler, ctx, routeRoles ->
 
                     if (routeRoles.isNotEmpty()) {
@@ -111,19 +113,19 @@ object Application {
                 get("/") {
                     //todo: make a static page
                 }
-                get("/login", VueComponent("login"))
-                get("/logout", VueComponent("logout"))
+                get("/login", vue("login"))
+                get("/logout", vue("logout"))
                 path("/admin") {
                     get("") { it.redirect("/admin/tenants") }
-                    get("/tenants", VueComponent("tenants"), AppRole.SUPER_ADMIN)
-                    get("/users", VueComponent("users"), AppRole.SUPER_ADMIN)
+                    get("/tenants", vue("tenants"), AppRole.SUPER_ADMIN)
+                    get("/users", vue("users"), AppRole.SUPER_ADMIN)
                 }
                 path("/app") {
-                    get("", VueComponent("home"), AppRole.AUTH, AppRole.ADMIN)
-                    get("/catalog", VueComponent("items"), AppRole.AUTH, AppRole.ADMIN)
-                    get("/customer", VueComponent("customers"), AppRole.AUTH, AppRole.ADMIN)
-                    get("/billing", VueComponent("bills"), AppRole.AUTH, AppRole.ADMIN)
-                    get("/setting", VueComponent("settings"), AppRole.ADMIN)
+                    get("", vue("home"), AppRole.AUTH, AppRole.ADMIN)
+                    get("/catalog", vue("items"), AppRole.AUTH, AppRole.ADMIN)
+                    get("/customer", vue("customers"), AppRole.AUTH, AppRole.ADMIN)
+                    get("/billing", vue("bills"), AppRole.AUTH, AppRole.ADMIN)
+                    get("/setting", vue("settings"), AppRole.ADMIN)
                 }
 
 
@@ -271,6 +273,8 @@ object Application {
             app.start(port)
         }
 
+
+        private fun vue(c: String) = VueComponent(c, renderer = ReloadVueRender())
     }
 
     @JvmStatic

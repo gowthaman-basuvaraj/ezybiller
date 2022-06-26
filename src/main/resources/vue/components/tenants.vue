@@ -6,10 +6,12 @@
               @click="editTenant(null)"
               data-bs-toggle="modal" data-bs-target="#tenantModal"
       >
+        <i class="fas fa-plus"></i>
         New Tenant
       </button>
     </div>
 
+    <hr>
     <table class="table my-3 table-striped">
       <thead class="">
       <tr>
@@ -26,7 +28,10 @@
           <button class="btn btn-primary"
                   @click="editTenant(t)"
                   data-bs-toggle="modal" data-bs-target="#tenantModal"
-          >Edit</button>
+          >
+            <i class="fas fa-edit"></i>
+            Edit
+          </button>
         </td>
       </tr>
       </tbody>
@@ -49,8 +54,14 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="saveTenant">Save changes</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              <i class="fas fa-times"></i>
+              Close
+            </button>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="saveTenant">
+              <i class="fas fa-save"></i>
+              Save Changes
+            </button>
           </div>
         </div>
       </div>
@@ -67,10 +78,10 @@ Vue.component("tenants", {
     }
   },
   methods: {
-    editTenant(t){
+    editTenant(t) {
       this.tenant = Object.assign({}, t || {name: '', mobile: ''})
     },
-    async saveTenant(){
+    async saveTenant() {
       await axios.post("/admin-api/tenants", this.tenant)
       this.tenants.refreshAll()
     }
