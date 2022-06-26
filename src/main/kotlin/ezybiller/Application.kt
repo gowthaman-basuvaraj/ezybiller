@@ -36,10 +36,12 @@ object Application {
                 it.compressionStrategy(CompressionStrategy.NONE)
                 it.jsonMapper(JavalinJackson(DB.om))
                 it.enableCorsForAllOrigins()
+
+                JavalinVue.isDevFunction = { dev }
+
                 val staticFolder = System.getProperty("user.dir") + "/src/main/resources/static"
                 val vueFolder = System.getProperty("user.dir") + "/src/main/resources/vue"
                 logger.warn("Dev?[$dev] Folder[$staticFolder] Exists?[${File(staticFolder).exists()}]")
-
                 if (dev) {
                     it.addStaticFiles(staticFolder, Location.EXTERNAL)
                 } else {
