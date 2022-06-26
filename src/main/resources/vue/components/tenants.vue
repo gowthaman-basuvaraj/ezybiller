@@ -25,13 +25,15 @@
         <td>{{ t.name }}</td>
         <td>{{ t.mobile }}</td>
         <td>
-          <button class="btn btn-primary"
-                  @click="editTenant(t)"
-                  data-bs-toggle="modal" data-bs-target="#tenantModal"
-          >
-            <i class="fas fa-edit"></i>
-            Edit
-          </button>
+          <div class="w-100 text-end">
+            <button class="btn btn-primary"
+                    @click="editTenant(t)"
+                    data-bs-toggle="modal" data-bs-target="#tenantModal"
+            >
+              <i class="fas fa-edit"></i>
+              Edit
+            </button>
+          </div>
         </td>
       </tr>
       </tbody>
