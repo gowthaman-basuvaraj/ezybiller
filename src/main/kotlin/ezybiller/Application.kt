@@ -124,6 +124,7 @@ object Application {
                     get("") { it.redirect("/admin/tenants") }
                     get("/tenants", reloadableVue("tenants", dev), AppRole.SUPER_ADMIN)
                     get("/users", reloadableVue("users", dev), AppRole.SUPER_ADMIN)
+                    get("/stores", reloadableVue("stores", dev), AppRole.SUPER_ADMIN)
                 }
                 path("/app") {
                     get("", reloadableVue("home", dev), AppRole.AUTH, AppRole.ADMIN)
@@ -194,6 +195,14 @@ object Application {
                         }
                         post("") {
                             DB.saveModel(it.bodyAsClass<User>())
+                        }
+                    }
+                    path("/stores") {
+                        get("") {
+                            it.json(DB.getAllStores())
+                        }
+                        post("") {
+                            DB.saveModel(it.bodyAsClass<Store>())
                         }
                     }
                 }

@@ -65,6 +65,7 @@ object DB {
 
     fun getTenants() = db.find(Tenant::class.java).findList()
     fun getAllUsers() = db.find(User::class.java).findList()
+    fun getAllStores() = db.find(Store::class.java).findList()
 
     fun findUser(m: String? = null, id: Long? = null) =
         if (m != null) QUser().mobile.eq(m).findOne()

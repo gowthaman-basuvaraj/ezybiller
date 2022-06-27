@@ -184,7 +184,6 @@ Vue.component("items", {
       return _.take(this.items.data.filter(it => it.name.toLowerCase().indexOf(searchString) > -1), 20)
     },
     isAdmin() {
-      console.log(this.$javalin.state.whom)
       return this.$javalin.state.whom.admin
     }
   }

@@ -1,22 +1,207 @@
 <template id="bills">
-  <section></section>
+  <app-root>
+    <div class="d-flex flex-column">
+      <div class="d-flex flex-column flex-md-row justify-content-between mb-3 align-content-center align-items-center">
+        <h1>Bills/Quotations</h1>
+        <div class="d-flex justify-content-end">
+          <input class="font-control form-control-lg" v-model="search" placeholder="Search Items">
+
+          <div class="btn-group ms-3">
+            <button class="btn btn-primary" @click="editBill(null)"
+                    data-bs-toggle="modal" data-bs-target="#itemModal">
+              <i class="fas fa-plus"></i> New Bill/Quote
+            </button>
+            <button class="btn btn-success" @click="bills.refresh()">
+              <i class="fas fa-sync"></i> Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="d-flex flex-column flex-md-row mt-3">
+        <div class="card me-md-3 mb-3" v-for="it of filterItems">
+          <div class="card-header">{{ it.sInvoiceNo }}</div>
+
+          <div class="card-body">
+            <div class="list-group">
+              <div class="list-group-item list-group-item-success text-center">
+                {{ it.customer.name }}
+              </div>
+              <div class="list-group-item d-flex justify-content-between" v-for="v of it.lineItems">
+                <span>{{ productName(v.productId) }} x {{ v.qty }}</span>
+                <span>
+                  <rupee>{{ v.price }}</rupee>
+                </span>
+              </div>
+              <div class="list-group-item list-group-item-primary text-center">
+                <rupee>{{ it.invoiceAmt }}</rupee>
+              </div>
+
+            </div>
+          </div>
+          <div class="card-footer d-flex justify-content-end">
+            <button class="btn btn-primary" @click="editBill(it)"
+                    data-bs-toggle="modal" data-bs-target="#itemModal"
+                    v-if="isAdmin">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" tabindex="-1" id="itemModal">
+        <div class="modal-dialog modal-xl">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Add/Edit Bill</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+
+              <div class="form-group mb-3">
+                <label for="" class="form-label">Store</label>
+                <select class="form-select" v-model="item.store.id">
+                  <option v-for="s of stores.data" :value="s.id">{{ s.name }}</option>
+                </select>
+              </div>
+              <div class="form-group mb-3">
+                <label for="" class="form-label">Type</label>
+                <select class="form-select" v-model="item.invoiceType">
+                  <option value="QUOTATION">QUOTATION</option>
+                  <option value="INVOICE">INVOICE</option>
+                </select>
+              </div>
+              <table class="table">
+                <tr>
+                  <td>Product</td>
+                  <td>Size</td>
+                  <td>Price</td>
+                  <td>Qty</td>
+                  <td>
+                    <button class="btn btn-outline-primary" @click="item.lineItems.push({})">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr v-for="(pv, idx) of item.lineItems">
+                  <td>
+                    <v-select v-model="pv.productId" :options="products.data"
+                              label="name" :reduce="p =>p.id"/>
+                  </td>
+                  <td>
+                    <v-select v-model="pv.variant" :options="variants[pv.productId]"
+                              @input="updatePrice(pv)"
+                              label="name" :reduce="p =>p.name"/>
+                  </td>
+                  <td>
+                    <input type="number" step="any" class="form-control"
+                           :readonly="!isAdmin"
+                           v-model="pv.price"/>
+                  </td>
+                  <td>
+                    <input type="number" step="any" class="form-control" v-model="pv.qty"/>
+                  </td>
+                  <td>
+                    <button class="btn btn-sm btn-danger"
+                            @click="item.lineItems.splice(idx, 1)">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tfoot>
+                <tr>
+                  <td colspan="4">
+                    Total
+                  </td>
+                  <td>
+                    {{ invoiceVal }}
+                  </td>
+                </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-primary" data-bs-dismiss="modal" @click="saveItem"><i
+                  class="fas fa-save"></i> Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </app-root>
 </template>
 <script>
+let newInvoice = (s) => {
+  return {
+    customer: {},
+    lineItems: [
+      {qty: 1, price: 0}
+    ],
+    store: {id: s},
+    invoiceType: 'QUOTATION'
+  }
+}
 Vue.component("bills", {
   template: "#bills",
   data() {
     return {
-
+      search: '',
+      products: new LoadableData("/api/products"),
+      stores: new LoadableData("/api/stores"),
+      variants: {},
+      item: newInvoice(null),
+      bills: []
     }
   },
   methods: {
+    async editBill(e) {
+      this.item = Object.assign({}, e || newInvoice(this.stores.data[0].id))
+      if (Object.keys(this.variants).length === 0) {
+        this.products.data.forEach(p => {
+          this.variants[p.id] = p.variants
+        })
+      }
+    },
+    async updatePrice(pv) {
+      setTimeout(() => {
+        console.log('updatePrice', pv.productId, pv.variant)
 
+        let ll = this.products.data.filter(p => p.id == pv.productId)
+        if (ll.length === 1) {
+          let lll = ll[0].variants.filter(v => v.name === pv.variant)
+
+          if (lll.length === 1) {
+            Vue.set(pv, 'price', lll[0].price)
+          } else {
+            console.warn('nomatch for ', pv.productId, pv.variant)
+          }
+
+        } else {
+          console.warn('nomatch for ', pv.productId)
+        }
+      }, 200)
+    },
+    async saveItem() {
+
+    }
   },
   async created() {
 
   },
   computed: {
-
+    filterItems() {
+      return bills
+    },
+    invoiceVal() {
+      return 0
+    },
+    isAdmin() {
+      return this.$javalin.state.whom.admin
+    }
   }
 });
 </script>

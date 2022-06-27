@@ -27,6 +27,12 @@
                 <i class="fas fa-users"></i>
                 Users</a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/admin/stores">
+                <i class="fas fa-store"></i>
+                Stores
+              </a>
+            </li>
           </ul>
           <ul class="navbar-nav ms-auto mb-2 mb-md-0">
             <li class="nav-item">
