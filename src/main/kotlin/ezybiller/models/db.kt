@@ -58,6 +58,8 @@ object DB {
                     else this
                 }
             }
+
+            objectMapper = om
         }
     )
 

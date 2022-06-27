@@ -12,6 +12,7 @@
     <script src="https://cdn.jsdelivr.net/npm/axios@0.27.2/dist/axios.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jwt-decode@3.1.2/build/jwt-decode.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lodash@4/lodash.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue-select@3.18.3/dist/vue-select.min.js"></script>
     <link href="/css/login.css" rel="stylesheet">
     <script src="https://kit.fontawesome.com/d9b4f2a6fa.js" crossorigin="anonymous"></script>
     <style>
@@ -19,6 +20,7 @@
             --bs-body-font-size: 1.35rem;
         }
     </style>
+    <script src="https://unpkg.com/light-event-bus@1.0.1/build/light-event-bus.min.js"></script>
     <meta name="theme-color" content="#712cf9">
     @componentRegistration
 </head>
@@ -26,8 +28,38 @@
 <main id="main-vue" v-cloak>
     @routeComponent
 </main>
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div class="toast align-items-center text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <img src="/img/logo-dark.png" class="rounded me-2" alt="..." style="max-width: 32px">
+            <strong class="me-auto">Information!</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+
+        <div class="toast-body" id="toast-body">
+            Hello, world! This is a toast message.
+        </div>
+    </div>
+</div>
 <script>
+    const errorCallback = error => console.error(`An error occurred! Code: ${error.code}, text: ${error.text}`);
+
+    const eventBus = new EVENT_BUS.EventBus()
+    Vue.component('v-select', VueSelect.VueSelect);
     new Vue({el: "#main-vue"});
+
+    let option = {}
+    const toastElList = [].slice.call(document.querySelectorAll('.toast'))
+    const toastList = toastElList.map(function (toastEl) {
+        return new bootstrap.Toast(toastEl, option)
+    })
+    let toastBody = document.getElementById("toast-body")
+    eventBus.subscribe('toast', arg => {
+        toastBody.innerHTML = arg
+        toastList.forEach(t => {
+            t.show()
+        })
+    })
 </script>
 </body>
 </html>
