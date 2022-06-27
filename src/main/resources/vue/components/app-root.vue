@@ -13,25 +13,42 @@
         <div class="collapse navbar-collapse" id="navbarCollapse">
           <ul class="navbar-nav me-auto mb-2 mb-md-0">
             <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="/app">Home</a>
+              <a class="nav-link active" aria-current="page" href="/app">
+                <i class="fas fa-home"></i>
+                Home
+              </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/app/catalog">Items</a>
+              <a class="nav-link" href="/app/catalog">
+                <i class="fas fa-shelves"></i>
+                Items</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/app/customer">Customers</a>
+              <a class="nav-link" href="/app/customer">
+                <i class="fas fa-users"></i>
+                Customers
+              </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/app/billing">Bills</a>
+              <a class="nav-link" href="/app/billing">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+                Bills
+              </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="/app/setting">Settings</a>
+              <a class="nav-link" href="/app/setting">
+                <i class="fas fa-cogs"></i>
+                Settings
+              </a>
             </li>
           </ul>
 
           <ul class="navbar-nav ms-auto mb-2 mb-md-0">
             <li class="nav-item">
-              <a class="nav-link" href="/logout">Logout</a>
+              <a class="nav-link" href="/logout">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                Logout
+              </a>
             </li>
           </ul>
 
