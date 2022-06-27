@@ -8,7 +8,6 @@
     <artifactId>api</artifactId>
     <version>1.0-SNAPSHOT</version>
 
-
     <properties>
         <kotlin.version>1.7.0</kotlin.version>
         <kotlin.compiler.jvmTarget>1.8</kotlin.compiler.jvmTarget>
@@ -94,6 +93,24 @@
             <artifactId>minio</artifactId>
             <version>8.4.2</version>
         </dependency>
+
+        <dependency>
+            <groupId>gowthaman.info</groupId>
+            <artifactId>file-upload</artifactId>
+            <version>1.0.1</version>
+
+            <exclusions>
+                <exclusion>
+                    <groupId>io.minio</groupId>
+                    <artifactId>minio</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.javalin</groupId>
+                    <artifactId>javalin</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
         <dependency>
             <groupId>com.google.api-client</groupId>
             <artifactId>google-api-client</artifactId>
@@ -189,7 +206,7 @@
         <dependency>
             <groupId>io.javalin</groupId>
             <artifactId>javalin</artifactId>
-            <version>4.6.1</version>
+            <version>4.6.3</version>
         </dependency>
         <dependency>
             <groupId>gg.jte</groupId>
@@ -281,13 +298,8 @@
         <dependency>
             <groupId>com.razorpay</groupId>
             <artifactId>razorpay-java</artifactId>
-            <version>1.3.9</version>
+            <version>1.4.1</version>
         </dependency>
-
-
-
-
-
 
         <dependency>
             <groupId>org.simplejavamail</groupId>
@@ -350,10 +362,10 @@
                         <tile>io.ebean.tile:enhancement:${ebean.version}</tile> <!-- ebean enhancement -->
 
                         <!-- Kotlin + Java compilers with KAPT support -->
-                        <tile>io.avaje.kapt:compile:1.1</tile>
+                        <tile>io.ebean.tile:kotlin-kapt:1.6</tile>
 
                         <!-- KAPT query bean generator -->
-                        <tile>io.avaje.kapt:querybean-generator:1.1</tile>
+                        <tile>io.avaje.kapt:querybean-generator:12.1.5</tile>
                     </tiles>
                 </configuration>
             </plugin>

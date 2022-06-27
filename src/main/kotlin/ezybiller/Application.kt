@@ -5,6 +5,7 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.int
+import e2e.upload.FileUpload
 import ezybiller.models.*
 import gowthaman.info.javalin.vue.AutoReloadVuePlugin
 import gowthaman.info.javalin.vue.AutoReloadVuePlugin.Companion.reloadableVue
@@ -269,6 +270,19 @@ object Application {
                             DB.saveModel(it.bodyAsClass<Customer>())
                         }
                     }
+
+                    post("/file") { ctx ->
+                        val f = ctx.uploadedFile("file") ?: throw BadRequestResponse()
+
+                        File("/tmp", f.filename).let {
+                            it.writeBytes(f.content.readBytes())
+
+                            val url = fu.upload(it, it.absolutePath)
+
+                            ctx.json(mapOf("name" to url))
+                        }
+
+                    }
                 }
             }
 
@@ -276,6 +290,8 @@ object Application {
 
             app.start(port)
         }
+
+       private val fu = FileUpload("PMTNFV4YUU9PG707TQRR", "PDVRTGWVQJSD5SK1RB7YCGIAETSCVZG4LCLBN2VK", "ezy-biller")
 
 
     }
