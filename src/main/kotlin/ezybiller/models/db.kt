@@ -1,5 +1,6 @@
 package ezybiller.models
 
+import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import ezybiller.AppRole
 import ezybiller.models.query.QUser
@@ -40,6 +41,7 @@ object DB {
 
     val om = jacksonObjectMapper().apply {
         findAndRegisterModules()
+        disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
     }
 
     private val db = DatabaseFactory.create(
@@ -73,9 +75,10 @@ object DB {
         else null
 
 
-    fun saveModel(c: Base) {
+    fun saveModel(c: Base): Base {
         if (c.id == 0L) c.save()
         else c.update()
+        return c
     }
 
     fun findList(b: Class<out Base>) = db.find(b).findList()
@@ -122,7 +125,7 @@ object DB {
 
         }
 
-        fun saveInvoice(i: Invoice) {
+        fun saveInvoice(i: Invoice): Invoice {
             db.beginTransaction().use {
                 val fy = getCurrFY()
 
@@ -146,7 +149,10 @@ object DB {
                 } else {
                     i.update()
                 }
+
+                it.commit()
             }
+            return i
         }
     }
 

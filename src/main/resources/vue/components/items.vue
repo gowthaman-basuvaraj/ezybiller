@@ -156,7 +156,7 @@ Vue.component("items", {
         category: {}
       },
       items: new LoadableData("/api/products"),
-      categories: new LoadableData("/api/categories")
+      categories: new LoadableData("/api/categories"),
     }
   },
   methods: {

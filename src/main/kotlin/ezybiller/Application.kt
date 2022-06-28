@@ -186,7 +186,7 @@ object Application {
                             it.json(DB.getTenants())
                         }
                         post("") {
-                            DB.saveModel(it.bodyAsClass<Tenant>())
+                            it.json(DB.saveModel(it.bodyAsClass<Tenant>()))
                         }
                     }
                     path("/users") {
@@ -194,7 +194,7 @@ object Application {
                             it.json(DB.getAllUsers())
                         }
                         post("") {
-                            DB.saveModel(it.bodyAsClass<User>())
+                            it.json(DB.saveModel(it.bodyAsClass<User>()))
                         }
                     }
                     path("/stores") {
@@ -202,7 +202,7 @@ object Application {
                             it.json(DB.getAllStores())
                         }
                         post("") {
-                            DB.saveModel(it.bodyAsClass<Store>())
+                            it.json(DB.saveModel(it.bodyAsClass<Store>()))
                         }
                     }
                 }
@@ -232,7 +232,7 @@ object Application {
                             it.json(DB.findList(Category::class.java))
                         }
                         post("") {
-                            DB.saveModel(it.bodyAsClass<Category>())
+                            it.json(DB.saveModel(it.bodyAsClass<Category>()))
                         }
                     }
                     path("/products") {
@@ -240,7 +240,7 @@ object Application {
                             it.json(DB.findProducts(it.queryParam("category_id")?.toLongOrNull()))
                         }
                         post("") {
-                            DB.saveModel(it.bodyAsClass<Product>())
+                            it.json(DB.saveModel(it.bodyAsClass<Product>()))
                         }
                     }
                     path("/invoices") {
@@ -252,7 +252,7 @@ object Application {
                             )
                         }
                         post("") {
-                            DB.InvoiceDB.saveInvoice(it.bodyAsClass<Invoice>())
+                            it.json(DB.InvoiceDB.saveInvoice(it.bodyAsClass()))
                         }
                     }
                     path("/users") {
@@ -260,7 +260,7 @@ object Application {
                             it.json(DB.findList(User::class.java))
                         }
                         post("") {
-                            DB.saveModel(it.bodyAsClass<Product>())
+                            it.json(DB.saveModel(it.bodyAsClass<Product>()))
                         }
                     }
                     path("/stores") {
@@ -268,7 +268,7 @@ object Application {
                             it.json(DB.findList(Store::class.java))
                         }
                         post("") {
-                            DB.saveModel(it.bodyAsClass<Store>())
+                            it.json(DB.saveModel(it.bodyAsClass<Store>()))
                         }
                     }
                     path("/customers") {
@@ -276,7 +276,7 @@ object Application {
                             it.json(DB.findList(Customer::class.java))
                         }
                         post("") {
-                            DB.saveModel(it.bodyAsClass<Customer>())
+                            it.json(DB.saveModel(it.bodyAsClass<Customer>()))
                         }
                     }
 
@@ -300,7 +300,7 @@ object Application {
             app.start(port)
         }
 
-       private val fu = FileUpload("PMTNFV4YUU9PG707TQRR", "PDVRTGWVQJSD5SK1RB7YCGIAETSCVZG4LCLBN2VK", "ezy-biller")
+        private val fu = FileUpload("PMTNFV4YUU9PG707TQRR", "PDVRTGWVQJSD5SK1RB7YCGIAETSCVZG4LCLBN2VK", "ezy-biller")
 
 
     }

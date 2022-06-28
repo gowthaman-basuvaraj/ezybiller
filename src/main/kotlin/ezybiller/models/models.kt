@@ -149,7 +149,14 @@ open class Invoice : TenantBase() {
     var lineItems: List<LineItem> = arrayListOf()
 }
 
-data class LineItem(val productId: Long, val qty: Double, val price: Double, val taxPct: Double)
+data class LineItem(
+    val productId: Long,
+    val variant: String,
+    val qty: Double,
+    val price: Double,
+    val taxPct: Double = 0.0,
+    val amount: Double = 0.0
+)
 
 
 object GenMigration {

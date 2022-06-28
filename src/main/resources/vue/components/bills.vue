@@ -11,7 +11,7 @@
                     data-bs-toggle="modal" data-bs-target="#itemModal">
               <i class="fas fa-plus"></i> New Bill/Quote
             </button>
-            <button class="btn btn-success" @click="bills.refresh()">
+            <button class="btn btn-success" @click="loadBills">
               <i class="fas fa-sync"></i> Refresh
             </button>
           </div>
@@ -22,20 +22,24 @@
 
       <div class="d-flex flex-column flex-md-row mt-3">
         <div class="card me-md-3 mb-3" v-for="it of filterItems">
-          <div class="card-header">{{ it.sInvoiceNo }}</div>
+          <div class="card-header d-flex justify-content-between">
+            <span>#{{ it.sinvoiceNo }}</span>
+            <span>{{ it.invoiceDate }}</span>
+          </div>
 
           <div class="card-body">
             <div class="list-group">
-              <div class="list-group-item list-group-item-success text-center">
+              <div class="list-group-item list-group-item-success">
                 {{ it.customer.name }}
               </div>
               <div class="list-group-item d-flex justify-content-between" v-for="v of it.lineItems">
-                <span>{{ productName(v.productId) }} x {{ v.qty }}</span>
-                <span>
+                <span>{{ productName(v) }} x {{ v.qty }}</span>
+                <span class="ms-5">
                   <rupee>{{ v.price }}</rupee>
                 </span>
               </div>
-              <div class="list-group-item list-group-item-primary text-center">
+              <div class="list-group-item list-group-item-primary d-flex justify-content-between">
+                <span>Total</span>
                 <rupee>{{ it.invoiceAmt }}</rupee>
               </div>
 
@@ -67,6 +71,19 @@
                 </select>
               </div>
               <div class="form-group mb-3">
+                <label for="" class="form-label">Customer Phone</label>
+                <input type="text" v-model="cPhone" @input="createOrSaveCustomer"
+                       :readonly="item.id"
+                       class="form-control"/>
+              </div>
+              <div class="form-group mb-3">
+                <label for="" class="form-label">Customer Name</label>
+                <input type="text" v-model="cName"
+                       :disabled="!item.customer.id"
+                       :readonly="item.id"
+                       @change="updateCustomer" class="form-control"/>
+              </div>
+              <div class="form-group mb-3">
                 <label for="" class="form-label">Type</label>
                 <select class="form-select" v-model="item.invoiceType">
                   <option value="QUOTATION">QUOTATION</option>
@@ -79,8 +96,9 @@
                   <td>Size</td>
                   <td>Price</td>
                   <td>Qty</td>
+                  <td>Amount</td>
                   <td>
-                    <button class="btn btn-outline-primary" @click="item.lineItems.push({})">
+                    <button class="btn btn-outline-primary" @click="item.lineItems.push({qty: 1})">
                       <i class="fas fa-plus"></i>
                     </button>
                   </td>
@@ -98,25 +116,32 @@
                   <td>
                     <input type="number" step="any" class="form-control"
                            :readonly="!isAdmin"
-                           v-model="pv.price"/>
+                           v-model="pv.price" @input="calcAmt(pv)"/>
                   </td>
                   <td>
-                    <input type="number" step="any" class="form-control" v-model="pv.qty"/>
+                    <input type="number" step="any"
+                           @input="calcAmt(pv)"
+                           class="form-control" v-model="pv.qty"/>
+                  </td>
+                  <td>
+                    <input type="number" step="any" class="form-control"
+                           readonly
+                           v-model="pv.amount"/>
                   </td>
                   <td>
                     <button class="btn btn-sm btn-danger"
-                            @click="item.lineItems.splice(idx, 1)">
+                            @click="removeItem(idx)">
                       <i class="fas fa-times"></i>
                     </button>
                   </td>
                 </tr>
                 <tfoot>
                 <tr>
-                  <td colspan="4">
+                  <td colspan="5">
                     Total
                   </td>
                   <td>
-                    {{ invoiceVal }}
+                    {{ item.invoiceAmt }}
                   </td>
                 </tr>
                 </tfoot>
@@ -137,9 +162,9 @@
 <script>
 let newInvoice = (s) => {
   return {
-    customer: {},
+    customer: {id: null},
     lineItems: [
-      {qty: 1, price: 0}
+      {qty: 1, price: 0, amount: 0}
     ],
     store: {id: s},
     invoiceType: 'QUOTATION'
@@ -152,14 +177,57 @@ Vue.component("bills", {
       search: '',
       products: new LoadableData("/api/products"),
       stores: new LoadableData("/api/stores"),
+      customers: new LoadableData("/api/customers"),
       variants: {},
       item: newInvoice(null),
-      bills: []
+      bills: [],
+      cPhone: '',
+      cName: ''
     }
   },
   methods: {
+    productName(pv) {
+      let ps = this.products.data.filter(p => p.id === pv.productId)
+      if (ps.length === 0) return ""
+      let vs = ps[0].variants.filter(v => v.name === pv.variant)
+      if (vs.length === 0) return ps[0].name
+      return `${ps[0].name} (${vs[0].name})`
+    },
+    async loadBills() {
+      this.bills = (await axios.post("/api/invoices/q", {})).data
+    },
+    async createOrSaveCustomer() {
+      if (this.cPhone.length === 10) {
+        let e = this.customers.data.filter(f => f.mobile === this.cPhone)
+        if (e.length === 0) {
+          let w = (await axios.post("/api/customers", {mobile: this.cPhone, name: ''})).data
+          this.customers.refresh()
+          this.item.customer.id = w.id
+        } else {
+          this.item.customer.id = e[0].id
+          this.cName = e[0].name
+        }
+      }
+    },
+    async updateCustomer() {
+      let e = this.customers.data.filter(f => f.mobile === this.cPhone)
+      if (this.cName !== e[0].name) {
+        let newC = Object.assign({}, e[0])
+        newC.name = this.cName
+        await axios.post("/api/customers", newC)
+        this.customers.refresh()
+      }
+    },
     async editBill(e) {
       this.item = Object.assign({}, e || newInvoice(this.stores.data[0].id))
+      if (!e) {
+        //for new invoices we reser
+        this.cName = ''
+        this.cPhone = ''
+      } else {
+        this.cName = this.item.customer.name
+        this.cPhone = this.item.customer.mobile
+      }
       if (Object.keys(this.variants).length === 0) {
         this.products.data.forEach(p => {
           this.variants[p.id] = p.variants
@@ -180,24 +248,33 @@ Vue.component("bills", {
             console.warn('nomatch for ', pv.productId, pv.variant)
           }
 
+          this.calcAmt(pv)
+
         } else {
           console.warn('nomatch for ', pv.productId)
         }
       }, 200)
     },
-    async saveItem() {
+    async calcAmt(pv) {
+      pv.amount = pv.qty * pv.price
+      this.item.invoiceAmt = this.item.lineItems.map(f => f.amount || 0).reduce((a, b) => a + b, 0)
+    },
+    async removeItem(idx) {
+      this.item.lineItems.splice(idx, 1)
+      this.item.invoiceAmt = this.item.lineItems.map(f => f.amount || 0).reduce((a, b) => a + b, 0)
 
+    },
+    async saveItem() {
+      await axios.post("/api/invoices", this.item)
+      this.item = newInvoice(this.stores.data[0].id)
     }
   },
   async created() {
-
+    await this.loadBills()
   },
   computed: {
     filterItems() {
-      return bills
-    },
-    invoiceVal() {
-      return 0
+      return this.bills
     },
     isAdmin() {
       return this.$javalin.state.whom.admin
