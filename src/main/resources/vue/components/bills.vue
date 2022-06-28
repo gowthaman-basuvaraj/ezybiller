@@ -2,17 +2,26 @@
   <app-root>
     <div class="d-flex flex-column">
       <div class="d-flex flex-column flex-md-row justify-content-between mb-3 align-content-center align-items-center">
-        <h1>Bills/Quotations</h1>
+        <h3>Bills/Quotations</h3>
         <div class="d-flex justify-content-end">
-          <input class="font-control form-control-lg" v-model="search" placeholder="Search Items">
+          <div class="d-flex">
+            <input class="font-control from-control-lg" v-model="s.from" placeholder="From Date" type="date">
+            <input class="font-control ms-2 me-2 from-control-lg" v-model="s.to" placeholder="To Date" type="date">
+            <div style="width: 200px" class="from-control-lg">
+              <v-select  v-model="s.customer" :reduce="c => c.id" :options="customers.data" label="name"></v-select>
+            </div>
+          </div>
 
-          <div class="btn-group ms-3">
+          <div class="btn-group ms-3 btn-group-sm">
             <button class="btn btn-primary" @click="editBill(null)"
                     data-bs-toggle="modal" data-bs-target="#itemModal">
               <i class="fas fa-plus"></i> New Bill/Quote
             </button>
             <button class="btn btn-success" @click="loadBills">
               <i class="fas fa-sync"></i> Refresh
+            </button>
+            <button class="btn btn-danger" @click="clearSearch">
+              <i class="fas fa-times"></i> Clear
             </button>
           </div>
         </div>
@@ -191,7 +200,12 @@ Vue.component("bills", {
       item: newInvoice(null),
       bills: [],
       cPhone: '',
-      cName: ''
+      cName: '',
+      s: {
+        from: dayjs().format("YYYY-MM-DD"),
+        to: dayjs().format("YYYY-MM-DD"),
+        customer: null
+      }
     }
   },
   methods: {
@@ -203,7 +217,7 @@ Vue.component("bills", {
       return `${ps[0].name} (${vs[0].name})`
     },
     async loadBills() {
-      this.bills = (await axios.post("/api/invoices/q", {})).data
+      this.bills = (await axios.post("/api/invoices/q", this.s)).data
     },
     async createOrSaveCustomer() {
       if (this.cPhone.length === 10) {
@@ -276,6 +290,10 @@ Vue.component("bills", {
     async saveItem() {
       await axios.post("/api/invoices", this.item)
       this.item = newInvoice(this.stores.data[0].id)
+      await this.loadBills()
+    },
+    async clearSearch(){
+      this.s = {from: dayjs().format("YYYY-MM-DD"), to: dayjs().format("YYYY-MM-DD"), customer: null}
       await this.loadBills()
     }
   },
