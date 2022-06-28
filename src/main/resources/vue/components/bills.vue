@@ -23,22 +23,31 @@
       <div class="d-flex flex-column flex-md-row mt-3">
         <div class="card me-md-3 mb-3" v-for="it of filterItems">
           <div class="card-header d-flex justify-content-between">
-            <span>#{{ it.sinvoiceNo }}</span>
-            <span>{{ it.invoiceDate }}</span>
+              <span class="badge"
+                    v-bind:class="{'bg-primary': it.invoiceType === 'QUOTATION', 'bg-success': it.invoiceType === 'INVOICE'}">
+                {{ it.invoiceType }} #{{ it.sinvoiceNo }}
+              </span>
+            <span class="badge"
+                v-bind:class="{'bg-primary': it.invoiceType === 'QUOTATION', 'bg-success': it.invoiceType === 'INVOICE'}">
+              <i class="fas fa-calendar"></i>
+              {{ it.invoiceDate }}
+            </span>
           </div>
 
           <div class="card-body">
-            <div class="list-group">
-              <div class="list-group-item list-group-item-success">
+            <div class="list-group list-group-flush">
+              <div class="py-3 list-group-item list-group-item-success">
                 {{ it.customer.name }}
               </div>
-              <div class="list-group-item d-flex justify-content-between" v-for="v of it.lineItems">
-                <span>{{ productName(v) }} x {{ v.qty }}</span>
+              <div class="py-3 list-group-item d-flex justify-content-between" v-for="(v, idx) of it.lineItems">
+                <div>
+                  <span class="badge bg-primary">{{idx + 1}}</span> {{ productName(v) }} x {{ v.qty }}
+                </div>
                 <span class="ms-5">
                   <rupee>{{ v.price }}</rupee>
                 </span>
               </div>
-              <div class="list-group-item list-group-item-primary d-flex justify-content-between">
+              <div class="py-3 list-group-item list-group-item-primary d-flex justify-content-between">
                 <span>Total</span>
                 <rupee>{{ it.invoiceAmt }}</rupee>
               </div>
@@ -267,6 +276,7 @@ Vue.component("bills", {
     async saveItem() {
       await axios.post("/api/invoices", this.item)
       this.item = newInvoice(this.stores.data[0].id)
+      await this.loadBills()
     }
   },
   async created() {
