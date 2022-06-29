@@ -117,6 +117,7 @@ object Application {
             app.routes {
                 get("/") {
                     //todo: make a static page
+                    it.render("index.jte")
                 }
                 get("/login", reloadableVue("login", dev))
                 get("/logout", reloadableVue("logout", dev))
