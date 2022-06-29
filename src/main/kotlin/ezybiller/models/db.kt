@@ -99,6 +99,9 @@ object DB {
             val to: LocalDate? = null,
             val customer: Long? = null,
             val store: Long? = null,
+            var limit: Int? = null,
+            val order: String = "invoiceNo",
+            val orderBy: String = "desc"
         )
 
         fun getInvoices(s: InvoiceSearch): MutableList<Invoice> {
@@ -110,7 +113,7 @@ object DB {
             if (s.to != null) {
                 q = q.le("invoiceDate", s.to)
             }
-            if (s.from == null && s.to == null) {
+            if (s.from == null && s.to == null && s.limit == null) {
                 q = q.between("invoiceDate", LocalDate.now().minusDays(7), LocalDate.now().plusDays(1))
             }
             if (s.customer != null) {
@@ -120,8 +123,11 @@ object DB {
                 q = q.eq("store", db.find(Store::class.java, s.store))
             }
 
-            q = q.orderBy("invoiceNo desc")
+            q = q.orderBy("${s.order} ${s.orderBy}")
 
+            if (s.limit != null) {
+                q = q.setMaxRows(s.limit!!)
+            }
             return q.findList()
 
         }

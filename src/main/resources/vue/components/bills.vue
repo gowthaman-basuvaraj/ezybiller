@@ -99,40 +99,63 @@
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
+              <div class="row row-cols-1 row-cols-md-3">
+                <div class="col">
+                  <div class="form-group mb-3">
+                    <label for="" class="form-label">Store</label>
+                    <select class="form-select" v-model="item.store.id">
+                      <option v-for="s of stores.data" :value="s.id">{{ s.name }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group mb-3">
+                    <label for="" class="form-label">Type</label>
+                    <select class="form-select" v-model="item.invoiceType">
+                      <option value="QUOTATION">QUOTATION</option>
+                      <option value="INVOICE">INVOICE</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group mb-3">
+                    <label for="" class="form-label">Cash Or Credit</label>
+                    <select class="form-select" v-model="item.cashOrCredit">
+                      <option value="CASH">CASH</option>
+                      <option value="CREDIT">CREDIT</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row row-cols-1 row-cols-md-3">
+                <div class="col">
+                  <div class="form-group mb-3">
+                    <label for="" class="form-label">Customer Phone</label>
+                    <input type="text" v-model="cPhone" @input="createOrSaveCustomer"
+                           :readonly="item.id"
+                           class="form-control"/>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group mb-3">
+                    <label for="" class="form-label">Customer Name</label>
+                    <input type="text" v-model="cName"
+                           :disabled="!item.customer.id"
+                           :readonly="item.id"
+                           @change="updateCustomer" class="form-control"/>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="form-group mb-3">
+                    <label for="" class="form-label">Customer Address</label>
+                    <input type="text" v-model="cAddress"
+                           :disabled="!item.customer.id"
+                           :readonly="item.id"
+                           @change="updateCustomer" class="form-control"/>
+                  </div>
+                </div>
+              </div>
 
-              <div class="form-group mb-3">
-                <label for="" class="form-label">Store</label>
-                <select class="form-select" v-model="item.store.id">
-                  <option v-for="s of stores.data" :value="s.id">{{ s.name }}</option>
-                </select>
-              </div>
-              <div class="form-group mb-3">
-                <label for="" class="form-label">Customer Phone</label>
-                <input type="text" v-model="cPhone" @input="createOrSaveCustomer"
-                       :readonly="item.id"
-                       class="form-control"/>
-              </div>
-              <div class="form-group mb-3">
-                <label for="" class="form-label">Customer Name</label>
-                <input type="text" v-model="cName"
-                       :disabled="!item.customer.id"
-                       :readonly="item.id"
-                       @change="updateCustomer" class="form-control"/>
-              </div>
-              <div class="form-group mb-3">
-                <label for="" class="form-label">Type</label>
-                <select class="form-select" v-model="item.invoiceType">
-                  <option value="QUOTATION">QUOTATION</option>
-                  <option value="INVOICE">INVOICE</option>
-                </select>
-              </div>
-              <div class="form-group mb-3">
-                <label for="" class="form-label">Cash Or Credit</label>
-                <select class="form-select" v-model="item.cashOrCredit">
-                  <option value="CASH">CASH</option>
-                  <option value="CREDIT">CREDIT</option>
-                </select>
-              </div>
               <table class="table">
                 <tr>
                   <td>Product</td>
@@ -148,26 +171,33 @@
                 </tr>
                 <tr v-for="(pv, idx) of item.lineItems">
                   <td>
-                    <v-select v-model="pv.productId" :options="products.data"
-                              label="name" :reduce="p =>p.id"/>
+                   <div style="width: 200px">
+                     <v-select v-model="pv.productId" :options="products.data"
+                               label="name" :reduce="p =>p.id"/>
+                   </div>
                   </td>
                   <td>
-                    <v-select v-model="pv.variant" :options="variants[pv.productId]"
-                              @input="updatePrice(pv)"
-                              label="name" :reduce="p =>p.name"/>
+                    <div style="width: 200px">
+                      <v-select v-model="pv.variant" :options="variants[pv.productId]"
+                                @input="updatePrice(pv)"
+                                label="name" :reduce="p =>p.name"/>
+                    </div>
                   </td>
                   <td>
                     <input type="number" step="any" class="form-control"
+                           style="max-width: 100px"
                            :readonly="!isAdmin"
                            v-model="pv.price" @input="calcAmt(pv)"/>
                   </td>
                   <td>
                     <input type="number" step="any"
+                           style="max-width: 100px"
                            @input="calcAmt(pv)"
                            class="form-control" v-model="pv.qty"/>
                   </td>
                   <td>
                     <input type="number" step="any" class="form-control"
+                           style="max-width: 100px"
                            readonly
                            v-model="pv.amount"/>
                   </td>
@@ -227,6 +257,7 @@ Vue.component("bills", {
       bills: [],
       cPhone: '',
       cName: '',
+      cAddress: '',
       s: {
         from: dayjs().add(-7, 'days').format("YYYY-MM-DD"),
         to: dayjs().format("YYYY-MM-DD"),
@@ -255,6 +286,7 @@ Vue.component("bills", {
         } else {
           this.item.customer.id = e[0].id
           this.cName = e[0].name
+          this.cAddress = e[0].address
         }
       }
     },
@@ -263,6 +295,7 @@ Vue.component("bills", {
       if (this.cName !== e[0].name) {
         let newC = Object.assign({}, e[0])
         newC.name = this.cName
+        newC.address = this.cAddress
         await axios.post("/api/customers", newC)
         this.customers.refresh()
       }

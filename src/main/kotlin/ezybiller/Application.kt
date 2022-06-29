@@ -227,7 +227,7 @@ object Application {
                             DB.findUser(id = DB.getWhom().id) ?: throw NotFoundResponse()
                         )
                     }
-                    get("/print"){
+                    get("/print") {
                         val id = it.queryParam("id")?.toLongOrNull() ?: throw BadRequestResponse()
                         val invoice = (DB.findModel(Invoice::class.java, id) as Invoice?) ?: throw BadRequestResponse()
                         it.render(
@@ -256,6 +256,18 @@ object Application {
                         }
                     }
                     path("/invoices") {
+                        get("") {
+
+                            it.json(
+                                DB.InvoiceDB.getInvoices(
+                                    DB.InvoiceDB.InvoiceSearch(
+                                        limit = it.queryParam("limit")?.toIntOrNull() ?: 20,
+                                        order = it.queryParam("order") ?: "invoiceNo",
+                                        orderBy = it.queryParam("orderBy") ?: "desc"
+                                    )
+                                )
+                            )
+                        }
                         post("/q") {
                             val invSearch = it.bodyAsClass<DB.InvoiceDB.InvoiceSearch>()
 
