@@ -431,7 +431,7 @@
         <repository>
             <id>gowthaman</id>
             <name>gowthaman</name>
-            <url>https://maven.basuvaraj.com/</url>
+            <url>https://maven.basuvaraj.com/releases/</url>
         </repository>
     </repositories>
 
