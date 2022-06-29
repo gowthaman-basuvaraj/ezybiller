@@ -432,7 +432,7 @@
                                         implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer
                                         implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>api.Api</mainClass>
+                                    <mainClass>ezybiller.Application</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>
