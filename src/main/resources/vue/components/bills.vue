@@ -31,13 +31,15 @@
 
       <div class="d-flex flex-column flex-md-row mt-3">
         <div class="card me-md-3 mb-3" v-for="it of filterItems">
-          <div class="card-header d-flex justify-content-between">
-              <span class="badge"
-                    v-bind:class="{'bg-primary': it.invoiceType === 'QUOTATION', 'bg-success': it.invoiceType === 'INVOICE'}">
-                {{ it.invoiceType }} #{{ it.sinvoiceNo }}
+          <div class="card-header d-flex justify-content-between py-3">
+            <div>
+                <span class="badge"
+                      v-bind:class="{'bg-primary': it.invoiceType === 'QUOTATION', 'bg-success': it.invoiceType === 'INVOICE'}">
+                {{ it.invoiceType }}
               </span>
-            <span class="badge"
-                  v-bind:class="{'bg-primary': it.invoiceType === 'QUOTATION', 'bg-success': it.invoiceType === 'INVOICE'}">
+              #{{ it.sinvoiceNo }}
+            </div>
+            <span>
               <i class="fas fa-calendar"></i>
               {{ it.invoiceDate }}
             </span>
@@ -60,7 +62,16 @@
                     <span>{{ productName(v) }} x {{ v.qty }}</span>
                   </div>
                   <div class="ms-5">
-                    <rupee>{{ v.price }}</rupee>
+                    <rupee>{{ v.amount }}</rupee>
+                  </div>
+                </div>
+                <div class="py-3 list-group-item list-group-item-info d-flex justify-content-between"
+                     v-if="it.discount > 0">
+                  <div class="">
+                    Discount
+                  </div>
+                  <div class="ms-5">
+                    &dash; <rupee>{{ it.discount }}</rupee>
                   </div>
                 </div>
               </div>
@@ -77,7 +88,7 @@
             </div>
           </div>
           <div class="card-footer d-flex justify-content-end">
-            <div class="btn-group btn-group-sm">
+            <div class="btn-group my-3">
               <a class="btn btn-success" :href="'/api/print/?id='+it.id" target="_blank">
                 <i class="fas fa-print"></i> Print
               </a>
@@ -171,10 +182,10 @@
                 </tr>
                 <tr v-for="(pv, idx) of item.lineItems">
                   <td>
-                   <div style="width: 200px">
-                     <v-select v-model="pv.productId" :options="products.data"
-                               label="name" :reduce="p =>p.id"/>
-                   </div>
+                    <div style="width: 200px">
+                      <v-select v-model="pv.productId" :options="products.data"
+                                label="name" :reduce="p =>p.id"/>
+                    </div>
                   </td>
                   <td>
                     <div style="width: 200px">
@@ -210,6 +221,16 @@
                 </tr>
                 <tfoot>
                 <tr>
+                  <td colspan="3">
+                    Discount
+                  </td>
+                  <td colspan="3">
+                    <input class="form-control text-end form-control-lg" v-model="item.discount"
+                           @input="calcNet"
+                           type="number"/>
+                  </td>
+                </tr>
+                <tr>
                   <td colspan="5">
                     Total
                   </td>
@@ -241,7 +262,8 @@ let newInvoice = (s) => {
     ],
     store: {id: s},
     invoiceType: 'QUOTATION',
-    cashOrCredit: 'CASH'
+    cashOrCredit: 'CASH',
+    discount: 0
   }
 }
 Vue.component("bills", {
@@ -339,12 +361,14 @@ Vue.component("bills", {
     },
     async calcAmt(pv) {
       pv.amount = pv.qty * pv.price
-      this.item.invoiceAmt = this.item.lineItems.map(f => f.amount || 0).reduce((a, b) => a + b, 0)
+      await this.calcNet()
+    },
+    async calcNet(){
+      this.item.invoiceAmt = this.item.lineItems.map(f => f.amount || 0).reduce((a, b) => a + b, 0) - this.item.discount
     },
     async removeItem(idx) {
       this.item.lineItems.splice(idx, 1)
-      this.item.invoiceAmt = this.item.lineItems.map(f => f.amount || 0).reduce((a, b) => a + b, 0)
-
+      await this.calcNet()
     },
     async saveItem() {
       await axios.post("/api/invoices", this.item)
