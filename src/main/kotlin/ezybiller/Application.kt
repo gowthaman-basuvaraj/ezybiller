@@ -19,6 +19,7 @@ import io.javalin.plugin.json.JavalinJackson
 import io.javalin.plugin.rendering.vue.JavalinVue
 import org.apache.http.client.methods.HttpGet
 import org.apache.http.impl.client.HttpClients
+import org.apache.http.util.EntityUtils
 import org.slf4j.LoggerFactory
 import java.io.File
 
@@ -145,14 +146,16 @@ object Application {
                         //send otp
 
                         logger.warn("Host[${it.host()}] OTP for Login ${b.m} = $otp")
-                        if (!it.isLocalhost()) {
+                        if (!dev) {
                             HttpClients.createDefault()
                                 .use { http ->
                                     http.execute(
                                         HttpGet(
                                             "https://2factor.in/API/V1/eadb740b-f1c1-11ea-9fa5-0200cd936042/SMS/${b.m}/$otp/EZYBILLER"
                                         )
-                                    )
+                                    ).use {
+                                        logger.warn("Send OTP Response ${EntityUtils.toString(it.entity)}")
+                                    }
                                 }
                         }
 
