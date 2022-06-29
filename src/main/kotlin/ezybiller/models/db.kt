@@ -22,6 +22,7 @@ data class Whom(
         val props = Whom::class.memberProperties.associateBy { it.name }
         return props.keys.associateWith { props[it]?.get(this) }
     }
+
 }
 
 
@@ -119,7 +120,7 @@ object DB {
                 q = q.eq("store", db.find(Store::class.java, s.store))
             }
 
-            q = q.orderBy("invoiceNo")
+            q = q.orderBy("invoiceNo desc")
 
             return q.findList()
 
@@ -185,4 +186,6 @@ object DB {
             println("$md => ${getFYForDate(md)}")
         }
     }
+
+    fun findModel(java: Class<out Base>, id: Long) = db.find(java, id)
 }

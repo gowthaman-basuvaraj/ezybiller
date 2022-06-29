@@ -226,6 +226,17 @@ object Application {
                             DB.findUser(id = DB.getWhom().id) ?: throw NotFoundResponse()
                         )
                     }
+                    get("/print"){
+                        val id = it.queryParam("id")?.toLongOrNull() ?: throw BadRequestResponse()
+                        val invoice = (DB.findModel(Invoice::class.java, id) as Invoice?) ?: throw BadRequestResponse()
+                        it.render(
+                            "print.jte",
+                            mapOf(
+                                "invoice" to invoice,
+                                "tenant" to DB.findModel(Tenant::class.java, DB.getWhom().tenantId!!) as Tenant
+                            )
+                        )
+                    }
                     get("/dashboard") {}
                     path("/categories") {
                         get("") {

@@ -113,6 +113,10 @@ enum class InvoiceType {
     QUOTATION, INVOICE
 }
 
+enum class CashCredit {
+    CASH, CREDIT
+}
+
 @Entity
 @io.ebean.annotation.Index(
     name = "uniq_inv_no",
@@ -140,6 +144,11 @@ open class Invoice : TenantBase() {
     var invoiceDate: LocalDate = LocalDate.now()
 
     var gst: Boolean = false
+
+    @DbDefault("CASH")
+    @Enumerated(EnumType.STRING)
+    var cashOrCredit: CashCredit = CashCredit.CASH
+
     var invoiceAmt: Double = 0.0
     var taxableAmt: Double = 0.0
     var taxAmt: Double = 0.0
@@ -156,7 +165,10 @@ data class LineItem(
     val price: Double,
     val taxPct: Double = 0.0,
     val amount: Double = 0.0
-)
+) {
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    fun product() = DB.findModel(Product::class.java, productId) as Product
+}
 
 
 object GenMigration {

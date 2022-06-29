@@ -8,7 +8,7 @@
             <input class="font-control from-control-lg" v-model="s.from" placeholder="From Date" type="date">
             <input class="font-control ms-2 me-2 from-control-lg" v-model="s.to" placeholder="To Date" type="date">
             <div style="width: 200px" class="from-control-lg">
-              <v-select  v-model="s.customer" :reduce="c => c.id" :options="customers.data" label="name"></v-select>
+              <v-select v-model="s.customer" :reduce="c => c.id" :options="customers.data" label="name"></v-select>
             </div>
           </div>
 
@@ -37,38 +37,56 @@
                 {{ it.invoiceType }} #{{ it.sinvoiceNo }}
               </span>
             <span class="badge"
-                v-bind:class="{'bg-primary': it.invoiceType === 'QUOTATION', 'bg-success': it.invoiceType === 'INVOICE'}">
+                  v-bind:class="{'bg-primary': it.invoiceType === 'QUOTATION', 'bg-success': it.invoiceType === 'INVOICE'}">
               <i class="fas fa-calendar"></i>
               {{ it.invoiceDate }}
             </span>
           </div>
 
-          <div class="card-body">
-            <div class="list-group list-group-flush">
-              <div class="py-3 list-group-item list-group-item-success">
-                {{ it.customer.name }}
-              </div>
-              <div class="py-3 list-group-item d-flex justify-content-between" v-for="(v, idx) of it.lineItems">
-                <div>
-                  <span class="badge bg-primary">{{idx + 1}}</span> {{ productName(v) }} x {{ v.qty }}
+          <div class="card-body ">
+            <div class="d-flex justify-content-between flex-column h-100">
+              <div class="list-group list-group-flush">
+                <div
+                    class="py-3 list-group-item d-flex justify-content-between align-content-center align-items-center">
+                  <span><i class="fas fa-user-circle"></i>   {{ it.customer.name }}</span>
+                  <a style="text-decoration: none; color: inherit"
+                     :href="'tel:+91' + it.customer.mobile">
+                    <i class="fas fa-phone-circle"></i> <span class="ms-1">{{ it.customer.mobile }}</span>
+                  </a>
                 </div>
-                <span class="ms-5">
-                  <rupee>{{ v.price }}</rupee>
-                </span>
+                <div class="py-3 list-group-item d-flex justify-content-between" v-for="(v, idx) of it.lineItems">
+                  <div class="d-flex align-content-center align-items-center">
+                    <span style="font-size: x-small" class="badge bg-primary me-2">{{ idx + 1 }}</span>
+                    <span>{{ productName(v) }} x {{ v.qty }}</span>
+                  </div>
+                  <div class="ms-5">
+                    <rupee>{{ v.price }}</rupee>
+                  </div>
+                </div>
               </div>
-              <div class="py-3 list-group-item list-group-item-primary d-flex justify-content-between">
-                <span>Total</span>
-                <rupee>{{ it.invoiceAmt }}</rupee>
+              <div class="mt-5 mb-3">
+                <hr>
+                <div class="d-flex justify-content-between">
+                  <div class="badge"
+                       v-bind:class="{'bg-warning': it.cashOrCredit === 'CREDIT', 'bg-success': it.cashOrCredit === 'CASH'}">
+                    {{ it.cashOrCredit }}
+                  </div>
+                  <rupee>{{ it.invoiceAmt }}</rupee>
+                </div>
               </div>
-
             </div>
           </div>
           <div class="card-footer d-flex justify-content-end">
-            <button class="btn btn-primary" @click="editBill(it)"
-                    data-bs-toggle="modal" data-bs-target="#itemModal"
-                    v-if="isAdmin">
-              <i class="fas fa-edit"></i> Edit
-            </button>
+            <div class="btn-group btn-group-sm">
+              <a class="btn btn-success" :href="'/api/print/?id='+it.id" target="_blank">
+                <i class="fas fa-print"></i> Print
+              </a>
+              <button class="btn btn-primary" @click="editBill(it)"
+                      data-bs-toggle="modal" data-bs-target="#itemModal"
+                      :disabled="!isAdmin">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -106,6 +124,13 @@
                 <select class="form-select" v-model="item.invoiceType">
                   <option value="QUOTATION">QUOTATION</option>
                   <option value="INVOICE">INVOICE</option>
+                </select>
+              </div>
+              <div class="form-group mb-3">
+                <label for="" class="form-label">Cash Or Credit</label>
+                <select class="form-select" v-model="item.cashOrCredit">
+                  <option value="CASH">CASH</option>
+                  <option value="CREDIT">CREDIT</option>
                 </select>
               </div>
               <table class="table">
@@ -185,7 +210,8 @@ let newInvoice = (s) => {
       {qty: 1, price: 0, amount: 0}
     ],
     store: {id: s},
-    invoiceType: 'QUOTATION'
+    invoiceType: 'QUOTATION',
+    cashOrCredit: 'CASH'
   }
 }
 Vue.component("bills", {
@@ -202,7 +228,7 @@ Vue.component("bills", {
       cPhone: '',
       cName: '',
       s: {
-        from: dayjs().format("YYYY-MM-DD"),
+        from: dayjs().add(-7, 'days').format("YYYY-MM-DD"),
         to: dayjs().format("YYYY-MM-DD"),
         customer: null
       }
@@ -292,7 +318,7 @@ Vue.component("bills", {
       this.item = newInvoice(this.stores.data[0].id)
       await this.loadBills()
     },
-    async clearSearch(){
+    async clearSearch() {
       this.s = {from: dayjs().format("YYYY-MM-DD"), to: dayjs().format("YYYY-MM-DD"), customer: null}
       await this.loadBills()
     }

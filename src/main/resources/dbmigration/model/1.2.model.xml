@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<migration xmlns="http://ebean-orm.github.io/xml/ns/dbmigration">
+    <changeSet type="apply">
+        <addColumn tableName="invoice">
+            <column name="cash_or_credit" type="varchar(6)" defaultValue="'CASH'" notnull="true" checkConstraint="check ( cash_or_credit in ('CASH','CREDIT'))" checkConstraintName="ck_invoice_cash_or_credit"/>
+        </addColumn>
+    </changeSet>
+</migration>
