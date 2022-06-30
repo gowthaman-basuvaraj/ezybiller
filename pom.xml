@@ -10,7 +10,7 @@
 
     <properties>
         <kotlin.version>1.7.0</kotlin.version>
-        <kotlin.compiler.jvmTarget>1.8</kotlin.compiler.jvmTarget>
+        <kotlin.compiler.jvmTarget>11</kotlin.compiler.jvmTarget>
         <kotlin.compiler.languageVersion>1.7</kotlin.compiler.languageVersion>
         <ebean-maven-plugin.args>debug=1</ebean-maven-plugin.args>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -365,8 +365,9 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <jvmTarget>1.8</jvmTarget>
-                    <languageVersion>1.5</languageVersion>
+                    <jvmTarget>11</jvmTarget>
+                    <languageVersion>1.7</languageVersion>
+                    <apiVersion>1.7</apiVersion>
                 </configuration>
             </plugin>
             <plugin>
