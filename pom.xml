@@ -18,7 +18,6 @@
         <jackson.version>2.13.3</jackson.version>
         <ebean.version>13.6.3</ebean.version>
         <jte.version>2.0.3</jte.version>
-        <io.micrometer.version>1.8.4</io.micrometer.version>
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
     </properties>
