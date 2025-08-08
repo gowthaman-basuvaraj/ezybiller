@@ -151,7 +151,7 @@ object Application {
                                 .use { http ->
                                     http.execute(
                                         HttpGet(
-                                            "https://2factor.in/API/V1/eadb740b-f1c1-11ea-9fa5-0200cd936042/SMS/${b.m}/$otp/EZYBILLER"
+                                            "" //SMS vendor URL
                                         )
                                     ).use {
                                         logger.warn("Send OTP Response ${EntityUtils.toString(it.entity)}")
