@@ -327,7 +327,7 @@ object Application {
             app.start(port)
         }
 
-        private val fu = FileUpload("PMTNFV4YUU9PG707TQRR", "PDVRTGWVQJSD5SK1RB7YCGIAETSCVZG4LCLBN2VK", "ezy-biller")
+        private val fu = FileUpload("", "", "ezy-biller")
 
 
     }
